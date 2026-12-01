@@ -22,9 +22,11 @@
 
 Two approvers each see enough budget for a $7,000 purchase. What happens when they approve both requests at the same time against a shared $10,000 budget? In this workshop, you investigate that race in Procurement Hub, a synthetic purchasing app, and follow five Grok Bots from the first failing check to a pull request ready for human review.
 
-**[Participant Guide](docs/workshop/PARTICIPANT-GUIDE.md) · [Facilitator Guide](docs/workshop/FACILITATOR-GUIDE.md) · [PH-42 Incident](doc-specs/03-demo-issue-42.md) · [Reusable Starter Kit](starter-kit/README.md) · [Slides](slides/README.md)**
+**[Participant Guide — setup and lab](docs/workshop/PARTICIPANT-GUIDE.md) · [Workshop editions](#workshop-editions-and-recovery)**
 
 </div>
+
+> **Attending the December 11 workshop?** This public repository is the authoring/reference repository, not the spoiler-free lab checkout. Do not clone or browse `main`, its history, other branches, slides or reference material to start the exercise. Use only the participant edition supplied through the organizer-approved channel. If you have not received it yet, install the prerequisites and wait for distribution.
 
 ## Table of Contents
 
@@ -54,7 +56,7 @@ In **PH-42 (*Concurrent Procurement Approval Violates Financial and Tenant Isola
 - Northstar Cost Center `CC-ENG-01` has an **Allocated Budget** of **`$10,000.00`**.
 - Two `PENDING` purchase requests require **`$7,000.00`** each.
 - On `workshop/starter`, approving both concurrently commits **`$14,000.00`** against **`$10,000.00`** (**`-$4,000.00` available**), violating `INV-01` and `INV-02`.
-- The reference solution (`workshop/solution`) enforces all ten business invariants (`INV-01`–`INV-10`) through PostgreSQL row-level locking (`SELECT ... FOR UPDATE`), database `CHECK` and `UNIQUE` constraints, tenant-scoped `decision_idempotency_keys` with canonical payload conflict detection, authorization re-checked before idempotent replay, and atomic ACID audit trails.
+- Your task is to investigate the failure, propose a fix and verify all ten business invariants (`INV-01`–`INV-10`) with reproducible evidence. Compare with the reference only after completing the exercise and receiving approval.
 
 ## Application Preview
 
@@ -72,7 +74,7 @@ In **PH-42 (*Concurrent Procurement Approval Violates Financial and Tenant Isola
 
 ## Application Architecture
 
-Procurement Hub is a **modular monolith**. When an approver submits a decision, a Next.js route validates the input with Zod. The server uses the session and membership record to identify the approver, their tenant and their approval limit. The application layer calls a repository interface, and the domain defines approval rules and represents money in integer cents. For a successful approval, the PostgreSQL adapter updates the request and its cost center, records the financial commitment, and appends the audit event in one transaction. [Architecture and API contracts](SPEC.md)
+Procurement Hub is a **modular monolith**. When an approver submits a decision, a Next.js route validates the input with Zod. The server uses the session and membership record to identify the approver, their tenant and their approval limit. The application layer calls a repository interface, and the domain defines approval rules and represents money in integer cents. For a successful approval, the PostgreSQL adapter updates the request and its cost center, records the financial commitment, and appends the audit event in one transaction. Read the architecture and API contracts (`SPEC.md`) in your assigned lab checkout.
 
 ![Approval flow from the browser through Next.js validation and procurement rules to the PostgreSQL budget and audit transaction](slides/assets/architecture.svg)
 
@@ -94,13 +96,31 @@ Glau runs the checks in the local lab and shares sanitized results with the bots
 
 **Prerequisites:** [Bun 1.4.5](https://bun.sh/), Docker Compose v2, and Git. (**No host Java required** — `verify:formal` automatically uses a pinned Docker JRE container if local `java` is absent.)
 
+1. Obtain the organizer-approved `starter.bundle` (independent exercise) or `guided.bundle` (progressive hints) and its matching `manifest.json`. Neither is assumed to be downloadable from GitHub.
+2. Follow [Repository checkout — clone and verify a bundle](docs/workshop/PARTICIPANT-GUIDE.md#4-repository-checkout) for the Bash or PowerShell instructions. The guide checks the edition ref, manifest commit, and isolated history before creating `fix/ph42-my-attempt`.
+3. Only after those checks succeed, [enter the new lab directory](docs/workshop/PARTICIPANT-GUIDE.md#5-starter-branch-setup) and run the bootstrap commands there, not from `main`.
+
+**Bash / zsh / Git Bash**
+
 ```bash
-cp .env.example .env            # Windows PowerShell: Copy-Item .env.example .env
+cp .env.example .env
 bun install --frozen-lockfile
 bun run browser:install
 bun run lab:bootstrap
-bun run dev                     # Terminal 2: http://127.0.0.1:3000
+bun run dev
 ```
+
+**PowerShell 7+**
+
+```powershell
+Copy-Item .env.example .env
+bun install --frozen-lockfile
+bun run browser:install
+bun run lab:bootstrap
+bun run dev
+```
+
+Run each command only if the previous one succeeded. Keep the dev server running in Terminal 1 at `http://127.0.0.1:3000`; open Terminal 2 in the same lab directory for verification. See [environment bootstrap](docs/workshop/PARTICIPANT-GUIDE.md#6-environment-bootstrap).
 
 The selected workspace design is the default in both development and production. Open
 [`/home`](http://localhost:3000/home) for the product introduction and choose a synthetic
@@ -126,21 +146,23 @@ come from the lab database.
 | Run Vitest unit, integration, concurrency, security, properties, harness | `bun run test:unit` · `test:integration` · `test:concurrency` · `test:security` · `test:properties` · `test:harness` |
 | Run Playwright Chromium E2E tests | `bun run test:e2e` |
 | Run bounded TLA+ / TLC model checking (zero host Java) | `bun run verify:formal` |
-| Run complete isolated verification harness (`manifest.json` + `summary.md`) | `bun run verify:all --slice solution --run-id rehearsal` |
-| Build & verify Reveal.js slides | `bun run slides:verify` |
+| Verify the assigned starter/guided baseline (expected PH-42 failure) | `bun run verify:all --slice starter --run-id participant-baseline` |
+| Verify your own committed fix (after implementation) | `bun run verify:all --slice solution --run-id my-solution-proof` |
+| Build & verify Reveal.js slides (authoring checkout only; after the exercise) | `bun run slides:verify` |
 
 ---
 
 ## Workshop editions and recovery
 
-Branch names below identify refs inside individual bundles. Availability depends on the bundle supplied for the session. Check its manifest and clone HEAD before use.
+The edition refs are **inside separate, self-contained Git bundles**, not remote branches you can check out after cloning this GitHub repository. The packager creates one isolated root commit per edition. The release manifest records each edition's `file`, `branch` and `commit`.
 
-| Ref | Purpose |
-| --- | --- |
-| `workshop/starter` | Spoiler-free runnable brownfield app with the real reproducible PH-42 overspending defect (`ph42:reproduce` exits `1`) |
-| `workshop/guided` | Starter + progressive `GUIDED-WORKSHEET.md` hints and milestones without revealing the full fix |
-| `workshop/solution` | Complete verified reference implementation, tests, formal verification, and governance artifacts |
-| `checkpoint-00-starter` .. `checkpoint-05-pr-ready` | Historical local refs. Use a verified bundle and its manifest to recover the current UI |
+| Edition file | Ref inside bundle | Access |
+| --- | --- | --- |
+| `starter.bundle` | `workshop/starter` | Independent exercise; intentional PH-42 failure |
+| `guided.bundle` | `workshop/guided` | Same starting defect, with `GUIDED-WORKSHEET.md` milestones |
+| Reference edition | `workshop/solution` | Separate, restricted post-exercise material; only with explicit organizer authorization |
+
+Use the assigned participant bundle and its matching manifest; do not fetch edition refs from GitHub, generate editions yourself, or substitute `main` if a bundle is missing. The `checkpoint-*` refs are facilitator recovery material, not participant checkpoints guaranteed to exist in a bundle. To restart, clone your approved bundle into another clean directory; to try the guided edition, obtain its approved bundle and use a separate directory. Never overwrite your existing attempt.
 
 ---
 
@@ -148,7 +170,10 @@ Branch names below identify refs inside individual bundles. Availability depends
 
 ## Documentation & Reusable Enterprise Assets
 
-- **Hands-on Labs:** [Participant Replication Guide](docs/workshop/PARTICIPANT-GUIDE.md) · [Facilitator Runbook](docs/workshop/FACILITATOR-GUIDE.md)
+- **Hands-on Labs:** [Participant Replication Guide](docs/workshop/PARTICIPANT-GUIDE.md)
+
+The following links are authoring/reference resources. Participants should use the corresponding files in their assigned bundle during the exercise and return here only afterwards. Facilitator and reference solution material is not part of participant setup.
+
 - **Reusable Starter Kit (12 templates + brownfield guide):** [starter-kit/README.md](starter-kit/README.md)
 - **Specifications & Architecture:** [PRD.md](PRD.md) · [SPEC.md](SPEC.md) · [Glossary](docs/domain/GLOSSARY.md) · [Traceability Matrix](docs/architecture/REQUIREMENTS-TRACEABILITY.md) · [Vertical Slices](docs/architecture/VERTICAL-SLICES.md) · [ADRs](docs/adr/)
 - **Assessment & Attribution:** [Enterprise Gap Analysis](docs/assessment/ENTERPRISE-GAP-ANALYSIS.md) · [Lauren Tan / pstack Source Traceability](docs/architecture/SOURCE-TRACEABILITY.md) · [Skill Inventory](docs/architecture/SKILL-INVENTORY.md)

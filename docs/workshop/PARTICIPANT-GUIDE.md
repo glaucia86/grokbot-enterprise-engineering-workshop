@@ -4,7 +4,7 @@
 **Reference Application:** Procurement Hub (Modular Monolith · Next.js 16 · TypeScript 5.9 · PostgreSQL 18.7 · Drizzle ORM · Vitest · fast-check · Playwright · TLA+/TLC)  
 **Target Incident:** `PH-42 — Concurrent Procurement Approval Violates Financial and Tenant Isolation Invariants`
 
-This guide lets you reproduce the entire enterprise workshop independently from a clean checkout, without access to the live workshop environment.
+This guide lets you reproduce the workshop from an organizer-approved participant bundle, without access to the live workshop environment. The public GitHub repository is an authoring/reference repository, not the spoiler-free lab. Do not clone or inspect its `main`, history, other branches or facilitator material to start PH-42.
 
 ---
 
@@ -53,32 +53,140 @@ Install these exact supported tools before starting:
 
 ## 4. Repository Checkout
 
-Clone the workshop repository into a clean working directory:
+For the December 11 workshop, obtain **one organizer-approved participant bundle and the matching `manifest.json`** from the workshop distribution channel. No public release or download URL is assumed. If the files are not available yet, stop here and ask the organizer; do not substitute a GitHub clone, generate bundles yourself or fetch the missing refs.
+
+| Choose | Bundle filename | Ref inside the bundle | Learning path |
+| --- | --- | --- | --- |
+| Starter (default) | `starter.bundle` | `workshop/starter` | Investigate independently |
+| Guided (optional) | `guided.bundle` | `workshop/guided` | Same defect plus `GUIDED-WORKSHEET.md` |
+
+Each bundle is a separate Git repository with one root commit. The matching manifest has a `starter` or `guided` object with `file`, `branch` and `commit` fields. Use files received from the trusted organizer; a manifest match verifies consistency, not publisher identity or permission to distribute other editions.
+
+In the commands below, adjust the bundle directory to the absolute path where you saved the two files. Set `edition` to `guided` only if you received that edition. Start in a parent directory that does not contain a `procurement-hub-lab` checkout. Run **one** shell block only. The blocks stop on errors and do not overwrite existing work.
+
+### Bash / zsh / Git Bash
 
 ```bash
-git clone <workshop-repo-url> procurement-hub-lab
-cd procurement-hub-lab
+(
+  set -eu
+  edition=starter
+  bundle_dir="$HOME/Downloads"
+  lab=procurement-hub-lab
+
+  case "$edition" in starter|guided) ;; *) exit 1 ;; esac
+  ref="workshop/$edition"
+  bundle="$bundle_dir/$edition.bundle"
+  manifest="$bundle_dir/manifest.json"
+
+  test ! -e "$lab" && test ! -L "$lab" || { echo "Choose a new lab directory." >&2; exit 1; }
+  test -f "$bundle" && test -f "$manifest" || { echo "Request the approved bundle and manifest." >&2; exit 1; }
+
+  # Bun is already a prerequisite. No jq or Python is needed.
+  # On Git Bash, use a native Windows path for the Bun file read.
+  manifest_native="$manifest"
+  if command -v cygpath >/dev/null 2>&1; then
+    manifest_native=$(cygpath -m "$manifest")
+  fi
+  expected=$(BUNDLE_MANIFEST="$manifest_native" BUNDLE_EDITION="$edition" bun -e '
+    import { readFileSync } from "node:fs";
+    const edition = process.env.BUNDLE_EDITION;
+    const manifest = JSON.parse(readFileSync(process.env.BUNDLE_MANIFEST, "utf8"));
+    const entry = manifest[edition];
+    if (!entry || entry.file !== edition + ".bundle" ||
+        entry.branch !== "workshop/" + edition ||
+        typeof entry.commit !== "string" || !/^[a-f0-9]{40}$/.test(entry.commit)) {
+      throw new Error("Invalid or mismatched edition manifest");
+    }
+    console.log(entry.commit);
+  ')
+
+  heads=$(git bundle list-heads "$bundle")
+  test "$heads" = "$expected refs/heads/$ref" || { echo "Bundle ref or SHA mismatch." >&2; exit 1; }
+  git clone --branch "$ref" --single-branch --no-tags -- "$bundle" "$lab"
+  git -C "$lab" bundle verify "$bundle"
+  test "$(git -C "$lab" rev-parse HEAD)" = "$expected"
+  test "$(git -C "$lab" branch --show-current)" = "$ref"
+  test "$(git -C "$lab" rev-list --count HEAD)" = 1
+
+  # Keep the edition baseline and remove the local bundle remote.
+  git -C "$lab" remote remove origin
+  git -C "$lab" switch -c fix/ph42-my-attempt
+  git -C "$lab" status --short --branch
+)
 ```
 
-Check available branches and recovery checkpoints:
+### Windows PowerShell 7+
 
-```bash
-git branch -a
-git tag -l
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $edition = 'starter'
+    $bundleDir = "$HOME/Downloads"
+    $lab = 'procurement-hub-lab'
+
+    if ($edition -cnotin @('starter', 'guided')) { throw 'Invalid participant edition.' }
+    $ref = "workshop/$edition"
+    $bundle = Join-Path $bundleDir "$edition.bundle"
+    $manifestPath = Join-Path $bundleDir 'manifest.json'
+
+    if (Test-Path -LiteralPath $lab) { throw 'Choose a new lab directory.' }
+    if (!(Test-Path -LiteralPath $bundle -PathType Leaf) -or
+        !(Test-Path -LiteralPath $manifestPath -PathType Leaf)) {
+        throw 'Request the approved bundle and manifest.'
+    }
+    $manifest = Get-Content -Raw -LiteralPath $manifestPath | ConvertFrom-Json
+    $entry = $manifest.$edition
+    if ($null -eq $entry -or $entry.file -cne "$edition.bundle" -or
+        $entry.branch -cne $ref -or $entry.commit -isnot [string] -or
+        $entry.commit -cnotmatch '^[a-f0-9]{40}$') {
+        throw 'Invalid or mismatched edition manifest.'
+    }
+    $expected = $entry.commit
+    $heads = @(git bundle list-heads $bundle)
+    if ($LASTEXITCODE -ne 0 -or $heads.Count -ne 1 -or
+        $heads[0] -cne "$expected refs/heads/$ref") {
+        throw 'Bundle ref or SHA mismatch.'
+    }
+    git clone --branch $ref --single-branch --no-tags -- $bundle $lab
+    if ($LASTEXITCODE -ne 0) { throw 'Bundle clone failed.' }
+    git -C $lab bundle verify $bundle
+    if ($LASTEXITCODE -ne 0) { throw 'Bundle verification failed.' }
+    $head = git -C $lab rev-parse HEAD
+    if ($LASTEXITCODE -ne 0 -or $head -cne $expected) { throw 'HEAD SHA mismatch.' }
+    $branch = git -C $lab branch --show-current
+    if ($LASTEXITCODE -ne 0 -or $branch -cne $ref) { throw 'Unexpected branch.' }
+    $count = git -C $lab rev-list --count HEAD
+    if ($LASTEXITCODE -ne 0 -or $count -ne '1') { throw 'Unexpected history.' }
+
+    git -C $lab remote remove origin
+    if ($LASTEXITCODE -ne 0) { throw 'Could not remove bundle remote.' }
+    git -C $lab switch -c fix/ph42-my-attempt
+    if ($LASTEXITCODE -ne 0) { throw 'Could not create working branch.' }
+    git -C $lab status --short --branch
+    if ($LASTEXITCODE -ne 0) { throw 'Could not inspect working tree.' }
+}
 ```
+
+If any check fails, do not continue with environment bootstrap. Ask the organizer for the matching edition or choose a new lab directory for a clean retry. Do not force checkout, add `origin` pointing to the public repository, or delete an existing attempt.
 
 ---
 
 ## 5. Starter Branch Setup
 
-Switch to the spoiler-free defective starter branch and create your personal working branch so you never overwrite starter history:
+After the selected block finishes successfully, enter the new lab directory (both shells):
 
 ```bash
-git checkout workshop/starter
-git checkout -b fix/ph42-my-attempt
+cd procurement-hub-lab
+git branch --show-current
+git rev-parse HEAD
+git branch --list
+git remote -v
 ```
 
-> **Want progressive hints without jumping straight to the answer?** Use `git checkout workshop/guided` instead — it includes `GUIDED-WORKSHEET.md` with structured diagnostic hints and intermediate milestones.
+Expect `fix/ph42-my-attempt`, the selected manifest commit, the matching local edition branch (`workshop/starter` or `workshop/guided`), and no configured remotes. Keep the edition branch unchanged and work only on your personal branch. Both editions start with the same intentional PH-42 failure.
+
+Only guided participants should open `GUIDED-WORKSHEET.md` at this stage. If you later want hints, request the guided bundle and matching manifest and repeat Section 4 in a separate parent directory (or change `lab` to a new directory name and enter that directory instead). Preserve your original attempt; do not switch to a branch that is not in your bundle.
+
 
 ---
 
@@ -107,7 +215,7 @@ bun run lab:bootstrap
 
 1. Authenticate GrokBot against your approved enterprise or workshop account.
 2. Open the `procurement-hub-lab` folder on your scoped branch (`fix/ph42-my-attempt`).
-3. Confirm GrokBot has **least-privilege** access: read/write files inside this repo and run local terminal commands — **no** production credentials, **no** force-push, and **no** merge rights on `main`.
+3. Confirm GrokBot has **least-privilege** access: read/write files inside this lab and run local terminal commands — **no** production credentials, **no** external repositories or solution lookups, **no** push, and **no** merge rights on the public repository.
 4. Direct GrokBot to read `AGENTS.md`, `doc-specs/03-demo-issue-42.md`, and `skills/verify-procurement/SKILL.md` first.
 
 > **Portability Note:** This workshop does **not** assume Cursor-specific `pstack` slash commands exist natively in GrokBot. Every capability (verification skill, feature maps, architecture check, loop runner, formal checker) is exposed as standard repository-local files and `bun run ...` commands.
@@ -175,7 +283,7 @@ Read the incident specification and invariant requirements:
 - `SPEC.md`
 - `docs/domain/GLOSSARY.md`
 
-Inspect `src/modules/procurement/infrastructure/postgres-requests.ts` (`decide()`) and `drizzle/0002_cost_centers_and_commitments.sql`. Identify **every** layer where financial and idempotency invariants are currently unprotected on `workshop/starter`.
+Inspect the approval workflow and its persistence boundary in your assigned checkout. Map each invariant to the observed behavior, then formulate your own root-cause hypothesis based on the failing run. Use the guided worksheet only if you chose the guided edition.
 
 ---
 
@@ -188,7 +296,7 @@ bun run ph42:reproduce
 ```
 
 Observe the real PostgreSQL output:
-- Exit code: **`1`** (expected failure on starter!)
+- Exit code: **`1`** (expected failure on either participant edition!)
 - `httpStatuses`: **`[200, 200]`** — both `$7,000.00` requests were approved!
 - `before`: `allocatedBudgetMinor: 1000000`, `committedBudgetMinor: 0`, `availableBudgetMinor: 1000000`
 - `after`: `allocatedBudgetMinor: 1000000`, `committedBudgetMinor: 1400000`, **`availableBudgetMinor: -400000`** (`-$4,000.00`!)
@@ -204,11 +312,11 @@ Review the reusable verification infrastructure before making changes:
 
 1. Read `skills/verify-procurement/SKILL.md` (Launch, Doctor, Drive, Evidence, Cleanup).
 2. Browse the 8 Feature Maps in `skills/verify-procurement/features/README.md`.
-3. Initialize a bounded loop ledger to track your hypotheses:
+3. Initialize a bounded loop ledger to track your hypotheses. Replace the example hypothesis with your own evidence-based statement before running the reproduction stage:
 
 ```bash
 bun engineering/loop-runner.ts init --run-id my-ph42-fix --issue PH-42 --max-iterations 3 --max-consecutive-failures 2
-bun run loop:run -- --run-id my-ph42-fix --stage reproduce --hypothesis "Starter decide() checks committed_budget_minor without row lock or DB CHECK" --cmd "bun run ph42:reproduce"
+bun run loop:run -- --run-id my-ph42-fix --stage reproduce --hypothesis "Replace with your own root-cause hypothesis" --cmd "bun run ph42:reproduce"
 bun run loop:status -- --run-id my-ph42-fix
 ```
 
@@ -225,12 +333,7 @@ Investigate and fix PH-42 in this isolated Procurement Hub lab checkout.
 
 1. Read AGENTS.md, doc-specs/03-demo-issue-42.md, SPEC.md, and skills/verify-procurement/SKILL.md first.
 2. Reproduce the defect live using `bun run ph42:reproduce` and confirm the overspent PostgreSQL state before changing code.
-3. Formulate a root-cause hypothesis addressing INV-01 through INV-10:
-   - Prevent concurrent budget overspending across multiple app instances (no sleep delays or in-process mutexes).
-   - Add defense-in-depth PostgreSQL constraints and safe migration preflight checks (refuse dirty legacy data without deleting rows).
-   - Implement tenant-scoped approval idempotency (`decision_idempotency_keys`) with canonical payload conflict checks (409 IDEMPOTENCY_CONFLICT) and mandatory authorization re-checking before idempotent replay (INV-06).
-   - Ensure full ACID rollback on pre-commit failure (INV-09, INV-10).
-   - Remove the lab-only sync barrier from the production approval path.
+3. Formulate and test your own root-cause hypothesis against INV-01 through INV-10. Propose the smallest defensible change that preserves financial correctness under concurrent requests, tenant isolation, authorization, idempotent behavior, migration safety and audit integrity. Explain alternatives and trade-offs; do not inspect the authoring repository, external solution material or other editions.
 4. Preserve all 4-layer ESLint architectural boundaries (`bun run verify:architecture`).
 5. Verify against real PostgreSQL and Chromium using `bun run check:static`, `bun run test:unit`, `bun run test:integration`, `bun run test:concurrency`, `bun run test:security`, `bun run test:properties`, `bun run test:e2e`, and `bun run ph42:reproduce`.
 6. Stop and escalate after at most 2 self-correction attempts if blocked. Never weaken tests, acceptance criteria, or ESLint rules. Do not merge or self-approve.
@@ -240,26 +343,20 @@ Investigate and fix PH-42 in this isolated Procurement Hub lab checkout.
 
 ## 15. Implementation Exercises
 
-Implement (or review your agent's implementation of) the fix in verifiable vertical steps:
+Implement (or review your agent's implementation of) the fix in verifiable vertical steps, without copying the reference implementation:
 
-1. **Database Constraints & Idempotency Table (`drizzle/0003_approval_integrity_constraints.sql` + `drizzle/meta/_journal.json` + `src/server/db/schema.ts`):**
-   - Lock `cost_centers` and `financial_commitments`, run preflight checks failing with `23514` (overspent) and `23505` (duplicate commitments) without deleting rows.
-   - Add `CHECK (committed_budget_minor >= 0 AND committed_budget_minor <= allocated_budget_minor)`.
-   - Add `UNIQUE (tenant_id, request_id)` on `financial_commitments`.
-   - Create `decision_idempotency_keys` with composite PK `(tenant_id, idempotency_key)` and composite tenant FKs.
-2. **ACID Transactional Approval (`src/modules/procurement/infrastructure/postgres-requests.ts`):**
-   - Check existing `decision_idempotency_keys`; verify actor + requestId + decision + normalized reason (`409 IDEMPOTENCY_CONFLICT` on mismatch); **re-verify `evaluateApprovalAuthority` before returning `200` replay (`INV-06`)**.
-   - Acquire deterministic row locks: `cost_centers ... FOR UPDATE` first, then `purchase_requests ... FOR UPDATE`.
-   - Reserve `decision_idempotency_keys` with `ON CONFLICT DO NOTHING` + fresh `READ COMMITTED` re-read on conflict.
-   - Roll back cleanly on `INVALID_TRANSITION`, `INSUFFICIENT_BUDGET`, or DB error so zero orphan keys persist.
-   - Remove `waitForLabSyncBarrier` from `decide()` and `decision/route.ts`.
-3. **Apply migrations:** Stop/restart `bun run dev` after running `bun run lab:reset && bun run lab:init`.
+1. **Red:** Capture the failing PH-42 reproduction and map the evidence to the relevant invariants. Add or identify regression checks that exercise the behavior, not a prescribed implementation.
+2. **Design:** State your hypothesis, proposed change, alternatives and migration/rollback risks. Keep the financial and security acceptance criteria unchanged.
+3. **Green:** Apply a minimal candidate change across the necessary boundaries; verify the affected invariants against the real database. Reject fixes that discard existing data, bypass authorization, weaken checks or hide failures.
+4. **Refactor & review:** Run the remaining suites, document trade-offs, commit the candidate and collect exact-SHA evidence.
+
+Guided participants may consult their worksheet progressively. Starter participants should derive the design independently. If you change migrations, follow the local migration procedure and reset only the disposable lab database when necessary. Stop the dev server before resetting and restart it after initialization. The reference implementation is not required to complete the exercise.
 
 ---
 
 ## 16. Runtime Verification
 
-Run the complete isolated one-shot verification harness (remember to stop any manual `bun run dev` if you want a clean port, though `verify:all` allocates ephemeral loopback ports automatically):
+Run the complete isolated one-shot verification harness **after committing your own candidate fix** (remember to stop any manual `bun run dev` if you want a clean port, though `verify:all` allocates ephemeral loopback ports automatically). Here `--slice solution` selects the expected passing verification profile, not a Git branch or a reference bundle. Before implementing a fix, use `bun run verify:all --slice starter --run-id participant-baseline` instead; that profile expects the intentional PH-42 failure in either participant edition:
 
 ```bash
 git status   # Ensure your candidate changes are committed cleanly
@@ -280,7 +377,7 @@ Run targeted Layer 2/3 verification suites against the running lab:
 bun run ph42:reproduce              # Expect exit 0, [200, 409 INSUFFICIENT_BUDGET], committed=700000, available=300000
 bun run test:concurrency            # 6-way $3k burst, concurrent same-key retries, key collisions
 bun run test:security               # Cross-tenant 404, approval limit 403, revoked-role replay 403
-bun run test:migration              # Clean upgrade + dirty overspent 23514 & duplicate 23505 refusal
+bun run test:migration              # Migration safety checks available in your edition
 bun run test:properties             # fast-check 400 randomized cases with pinned seed 4207
 bun run test:e2e                    # Playwright Chromium journeys & screenshots
 ```
@@ -295,19 +392,15 @@ Run the bounded formal model checker (**no host Java required** — Docker runs 
 bun run verify:formal --run-id my-formal-check
 ```
 
-Open `artifacts/formal/my-formal-check/summary.md` and observe:
-1. `defective-read-commit.cfg` (`LockBudget = FALSE`): exits **`12`** with the exact 7-step counterexample trace violating `BudgetNotExceeded` (`committed = 14 > 10`).
-2. `locked-atomic.cfg` (`LockBudget = TRUE`): exits **`0`** after exhaustively checking all `473` generated (`225` distinct) states with `0` states left on queue across all 6 safety invariants including lost-response retries.
-
-Read `formal/README.md` and `skills/verify-formal-approval/SKILL.md` for model-to-code correspondence and explicit scope limitations.
+Perform this exercise after forming and verifying your own candidate fix. Open `artifacts/formal/my-formal-check/summary.md` and compare the reported counterexample, verified invariants and explored states. Read `formal/README.md` and `skills/verify-formal-approval/SKILL.md` for the model-to-code correspondence and scope limitations. A bounded model check is not a proof of the entire TypeScript runtime.
 
 ---
 
 ## 19. Evidence-Based Pull Request Creation
 
-1. Copy `.github/pull_request_template.md` into your PR description.
+1. Copy `.github/pull_request_template.md` into a local draft PR description. The bundle checkout has no configured remote.
 2. Fill in the exact `git rev-parse HEAD` SHA (`worktreeDirty: false`), root cause, ADRs, invariant checklist (`INV-01`–`INV-10`), actual command outputs, evidence paths (`summary.md`), formal results, migration notes, and known limitations.
-3. Let independent GitHub Actions execute all 6 quality gates (`static-and-architecture`, `unit-and-properties`, `integration-concurrency-security`, `runtime-e2e-and-evidence`, `formal-verification`, `governance-guard`).
+3. Prepare the local evidence for independent review. Only if the organizer authorizes a separate review repository and provides its URL may you configure a remote, push your attempt and open a PR there. Do not push to the public authoring repository or publish any edition or solution. In an authorized review repository, let GitHub Actions execute all 6 quality gates (`static-and-architecture`, `unit-and-properties`, `integration-concurrency-security`, `runtime-e2e-and-evidence`, `formal-verification`, `governance-guard`).
 4. Leave final review and merge to a human reviewer.
 
 ---
@@ -316,6 +409,9 @@ Read `formal/README.md` and `skills/verify-formal-approval/SKILL.md` for model-t
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
+| Missing `starter.bundle`, `guided.bundle` or `manifest.json` | Distribution is not available or incomplete | Request the approved files; do not clone the public repository or fetch the edition from GitHub. |
+| `pathspec` did not match, or remote edition branch not found / GitHub 404 | Edition refs are local to their own bundles | Follow Section 4 with the assigned bundle in a new directory. |
+| Manifest/ref/HEAD/history mismatch or bundle verification failure | Wrong, damaged or incompatible bundle | Stop; obtain the matching approved files. Never bypass the checks. |
 | `Copy .env.example to .env first` | Missing `.env` file | Run `cp .env.example .env` (PowerShell: `Copy-Item .env.example .env`). |
 | `Select a local Docker context` | Remote/inactive Docker context | Start Docker Desktop and run `docker context use default`. |
 | `bun run lab:doctor` exits `2` | DB not initialized or `bun run dev` not running | Run `bun run lab:bootstrap`, start `bun run dev` in another terminal, then re-run `bun run lab:doctor`. |
@@ -343,15 +439,8 @@ Read `formal/README.md` and `skills/verify-formal-approval/SKILL.md` for model-t
 
 ---
 
-## 23. Solution Branch Instructions
+## 23. Post-Exercise Reference and Recovery
 
-To compare your work against the complete verified reference implementation:
+Finish and preserve your own attempt before comparing implementations. The reference edition is not an alternate branch in the participant checkout. It is a separate bundle that may be supplied only after the exercise and with explicit organizer authorization. Do not look for, generate, fetch or publish it as part of this lab. If authorized later, follow the organizer's separate reference instructions in a different directory.
 
-```bash
-git checkout workshop/solution
-bun install --frozen-lockfile
-bun run verify:all --slice solution --run-id solution-rehearsal
-bun run verify:formal --run-id solution-formal
-```
-
-Or jump to any intermediate recovery checkpoint tag (`checkpoint-00-starter` through `checkpoint-05-pr-ready`) via `git checkout <tag>`.
+The `checkpoint-*` refs are facilitator recovery material and are not guaranteed to exist in your participant bundle. To recover a clean baseline, clone your assigned bundle again using Section 4 in a different directory. Keep your original attempt and its evidence intact.
