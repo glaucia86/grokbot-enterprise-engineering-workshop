@@ -62,7 +62,17 @@ export async function applyParticipantEdits(directory: string) {
   const source = await Bun.file(repository).text();
   const neutral = source.replace(/^[ \t]*\/\/ Intentional PH-42 starter defect.*\r?\n[ \t]*\/\/ or database CHECK.*\r?\n/m, "");
   if (neutral === source) throw new Error("The starter comment in postgres-requests.ts no longer matches.");
-  await writeFile(repository, neutral);
+  await writeFile(repository, moveLabBarrierBeforeBudgetRead(neutral));
+}
+
+export function moveLabBarrierBeforeBudgetRead(source: string) {
+  const barrier = /\r?\n[ \t]*await waitForLabSyncBarrier\(options\.labSyncBarrier\);\r?\n/;
+  const anchor = 'if (record.status !== "PENDING") return { kind: "invalid-transition" };\n';
+  const withoutBarrier = source.replace(barrier, "");
+  if (withoutBarrier === source || !withoutBarrier.includes(anchor)) {
+    throw new Error("The starter lab barrier in postgres-requests.ts no longer matches.");
+  }
+  return withoutBarrier.replace(anchor, anchor + "\n      await waitForLabSyncBarrier(options.labSyncBarrier);\n");
 }
 
 export function findSpoilers(files: Map<string, string>) {

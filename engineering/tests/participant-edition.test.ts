@@ -3,8 +3,22 @@ import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "vitest";
-import { applyParticipantEdits, findBrokenLinks, findSpoilers } from "../participant-edition";
+import { applyParticipantEdits, findBrokenLinks, findSpoilers, moveLabBarrierBeforeBudgetRead } from "../participant-edition";
 import { root } from "../runtime";
+
+const starterDecide = [
+  '      if (record.status !== "PENDING") return { kind: "invalid-transition" };',
+  "",
+  "      const [center] = await transaction.select();",
+  '      if (input.decision === "APPROVE") {',
+  "        // Intentional PH-42 starter defect: checks stale budget snapshot without row locking",
+  "        // or database CHECK constraints, allowing concurrent approvals to overspend.",
+  "        if (!canCommitAmount()) return;",
+  "",
+  "        await waitForLabSyncBarrier(options.labSyncBarrier);",
+  "",
+  "        const [nextCenter] = await transaction.update();",
+].join("\n");
 
 test("the spoiler guard flags the fix vocabulary and ignores neutral text", () => {
   const findings = findSpoilers(new Map([
@@ -25,28 +39,29 @@ test("the link check resolves relative Markdown links and skips external ones", 
   assert.deepEqual(findBrokenLinks(files, (path) => present.has(path)), ["AGENTS.md: docs/governance/ENTERPRISE-GOVERNANCE.md"]);
 });
 
+test("the lab barrier moves before the budget read so a serialized fix cannot time out at it", () => {
+  const moved = moveLabBarrierBeforeBudgetRead(starterDecide);
+  assert.equal(moved.match(/waitForLabSyncBarrier/g)?.length, 1);
+  assert.ok(moved.indexOf("waitForLabSyncBarrier") < moved.indexOf("const [center]"));
+  assert.ok(moved.includes("return;\n\n        const [nextCenter]"));
+});
+
 test("participant edits remove the fix from the shipped specification and starter source", async () => {
   const directory = await mkdtemp(join(tmpdir(), "participant-edition-"));
   try {
-    for (const path of ["AGENTS.md", "SPEC.md", "formal/README.md", "formal/ProcurementApproval.tla"]) {
+    const shipped = ["AGENTS.md", "SPEC.md", "formal/README.md", "formal/ProcurementApproval.tla", "doc-specs/README.md", "doc-specs/LOOP-ENGINEERING.md", "doc-specs/SKILLS.md"];
+    for (const path of shipped) {
       await mkdir(join(directory, path, ".."), { recursive: true });
       await writeFile(join(directory, path), await Bun.file(join(root, path)).text());
     }
     const repository = "src/modules/procurement/infrastructure/postgres-requests.ts";
     await mkdir(join(directory, repository, ".."), { recursive: true });
-    await writeFile(join(directory, repository), [
-      "      if (input.decision === \"APPROVE\") {",
-      "        // Intentional PH-42 starter defect: checks stale budget snapshot without row locking",
-      "        // or database CHECK constraints, allowing concurrent approvals to overspend.",
-      "        if (!canCommitAmount()) return;",
-    ].join("\n"));
+    await writeFile(join(directory, repository), starterDecide);
 
     await applyParticipantEdits(directory);
 
     const edited = new Map<string, string>();
-    for (const path of ["AGENTS.md", "SPEC.md", "formal/README.md", "formal/ProcurementApproval.tla", repository]) {
-      edited.set(path, await Bun.file(join(directory, path)).text());
-    }
+    for (const path of [...shipped, repository]) edited.set(path, await Bun.file(join(directory, path)).text());
     assert.deepEqual(findSpoilers(edited), []);
     assert.match(edited.get("SPEC.md")!, /## 4\. Approval Contract/);
     assert.match(edited.get("SPEC.md")!, /## 5\. HTTP API Contracts/);
