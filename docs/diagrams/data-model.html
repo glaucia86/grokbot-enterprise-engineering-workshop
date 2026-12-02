@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The records an approval touches</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --color-paper: #ffffff; --color-ink: #090d16; --color-muted: #334155; --font-display: 'Space Grotesk', system-ui, sans-serif; --font-sans: 'Inter', system-ui, sans-serif; --font-mono: 'Geist Mono', ui-monospace, monospace; }
+body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+.frame { max-width: 1280px; width: 100%; }
+.diagram-container { width: 100%; overflow-x: auto; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+h1 { font-family: var(--font-display); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 1.5rem; }
+svg { width: 100%; min-width: 1280px; display: block; }
+@media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+</style>
+</head>
+<body>
+<div class="frame">
+<p class="eyebrow">Data model · Procurement Hub PH-42</p>
+<h1>The records an approval touches</h1>
+<div class="diagram-container">
+<svg viewBox="0 0 1280 448" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="data-model-title data-model-desc">
+<title id="data-model-title">The records an approval touches</title>
+<desc id="data-model-desc">Data model: a tenant owns cost centers, a cost center funds purchase requests, an approved request has at most one financial commitment, and every decision appends audit events.</desc>
+<defs><marker id="data-model-arrow-muted" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#334155"/></marker><marker id="data-model-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1d4ed8"/></marker><marker id="data-model-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1d4ed8"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<path d="M 264 96 L 344 96" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#data-model-arrow-muted)"/>
+<rect x="274" y="68" width="60" height="20" rx="3" fill="#ffffff"/>
+<text x="304" y="82" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.06em">1 : N</text>
+<path d="M 624 96 L 704 96" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#data-model-arrow-muted)"/>
+<rect x="634" y="68" width="60" height="20" rx="3" fill="#ffffff"/>
+<text x="664" y="82" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.06em">1 : N</text>
+<path d="M 484 192 L 484 268" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#data-model-arrow-muted)"/>
+<rect x="502" y="220" width="60" height="20" rx="3" fill="#ffffff"/>
+<text x="532" y="234" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.06em">1 : N</text>
+<path d="M 852 192 L 852 268" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#data-model-arrow-muted)"/>
+<rect x="870" y="220" width="60" height="20" rx="3" fill="#ffffff"/>
+<text x="900" y="234" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.06em">1 : N</text>
+<path d="M 760 192 L 760 224 Q 760 232 752 232 L 664 232 Q 656 232 656 240 L 656 268" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#data-model-arrow-muted)"/>
+<rect x="682" y="204" width="52" height="20" rx="3" fill="#ffffff"/>
+<text x="708" y="218" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.06em">0..1</text>
+<rect x="40" y="48" width="224" height="96" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+<line x1="40" y1="84" x2="264" y2="84" stroke="#cbd5e1" stroke-width="1"/>
+<text x="56" y="72" fill="#090d16" font-size="14" font-family="'Space Grotesk', system-ui, sans-serif" font-weight="600">tenants</text>
+<text x="56" y="108" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">id</text>
+<text x="56" y="136" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">name</text>
+<rect x="344" y="48" width="280" height="152" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+<line x1="344" y1="84" x2="624" y2="84" stroke="#cbd5e1" stroke-width="1"/>
+<text x="360" y="72" fill="#090d16" font-size="14" font-family="'Space Grotesk', system-ui, sans-serif" font-weight="600">cost_centers</text>
+<text x="360" y="108" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">tenant_id</text>
+<text x="360" y="136" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">allocated_minor</text>
+<text x="360" y="164" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">committed_minor</text>
+<text x="360" y="192" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">updated_at</text>
+<rect x="704" y="48" width="296" height="152" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+<line x1="704" y1="84" x2="1000" y2="84" stroke="#cbd5e1" stroke-width="1"/>
+<text x="720" y="72" fill="#090d16" font-size="14" font-family="'Space Grotesk', system-ui, sans-serif" font-weight="600">purchase_requests</text>
+<text x="720" y="108" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">cost_center_id</text>
+<text x="720" y="136" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">amount_minor</text>
+<text x="720" y="164" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">status</text>
+<text x="720" y="192" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">requester_id</text>
+<rect x="344" y="268" width="340" height="124" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+<line x1="344" y1="304" x2="684" y2="304" stroke="#cbd5e1" stroke-width="1"/>
+<text x="360" y="292" fill="#090d16" font-size="14" font-family="'Space Grotesk', system-ui, sans-serif" font-weight="600">financial_commitments</text>
+<text x="360" y="328" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">request_id</text>
+<text x="360" y="356" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">cost_center_id</text>
+<text x="360" y="384" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">amount_minor</text>
+<rect x="760" y="268" width="296" height="124" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+<line x1="760" y1="304" x2="1056" y2="304" stroke="#cbd5e1" stroke-width="1"/>
+<text x="776" y="292" fill="#090d16" font-size="14" font-family="'Space Grotesk', system-ui, sans-serif" font-weight="600">audit_events</text>
+<text x="776" y="328" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">request_id</text>
+<text x="776" y="356" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">actor_id</text>
+<text x="776" y="384" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">event_type</text>
+</svg>
+</div>
+</div>
+</body>
+</html>

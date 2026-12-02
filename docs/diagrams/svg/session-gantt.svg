@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1280 448" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="session-gantt-title session-gantt-desc" id="session-gantt-root">
+<title id="session-gantt-title">The hour at a glance</title>
+<desc id="session-gantt-desc">Gantt chart of the 60-minute session: act one until 11:11, six live-demo stations until 11:45 with an 11:35 timebox, the verdict until 11:55, questions until 11:59 and the handoff at noon.</desc>
+<defs>
+      <style>#session-gantt-root { --color-paper: #ffffff; --color-ink: #090d16; --color-muted: #334155; --font-display: 'Space Grotesk', system-ui, sans-serif; --font-sans: 'Inter', system-ui, sans-serif; --font-mono: 'Geist Mono', ui-monospace, monospace; }
+      #session-gantt-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #session-gantt-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#session-gantt-root .diagram-container { overflow-x: visible; }
+}</style><marker id="session-gantt-session-gantt-arrow-muted" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#334155"/></marker><marker id="session-gantt-session-gantt-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b45309"/></marker><marker id="session-gantt-session-gantt-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1d4ed8"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<line x1="264" y1="56" x2="264" y2="392" stroke="#090d16" stroke-width="1" stroke-opacity="0.12"/>
+<text x="264" y="48" fill="#475569" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">11:00</text>
+<line x1="424" y1="56" x2="424" y2="392" stroke="#090d16" stroke-width="1" stroke-opacity="0.12"/>
+<text x="424" y="48" fill="#475569" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">11:10</text>
+<line x1="584" y1="56" x2="584" y2="392" stroke="#090d16" stroke-width="1" stroke-opacity="0.12"/>
+<text x="584" y="48" fill="#475569" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">11:20</text>
+<line x1="744" y1="56" x2="744" y2="392" stroke="#090d16" stroke-width="1" stroke-opacity="0.12"/>
+<text x="744" y="48" fill="#475569" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">11:30</text>
+<line x1="904" y1="56" x2="904" y2="392" stroke="#090d16" stroke-width="1" stroke-opacity="0.12"/>
+<text x="904" y="48" fill="#475569" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">11:40</text>
+<line x1="1064" y1="56" x2="1064" y2="392" stroke="#090d16" stroke-width="1" stroke-opacity="0.12"/>
+<text x="1064" y="48" fill="#475569" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">11:50</text>
+<line x1="1224" y1="56" x2="1224" y2="392" stroke="#090d16" stroke-width="1" stroke-opacity="0.12"/>
+<text x="1224" y="48" fill="#475569" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">12:00</text>
+<text x="248" y="81" fill="#090d16" font-size="11" font-family="'Space Grotesk', system-ui, sans-serif" font-weight="600" text-anchor="end">Act I · the incident</text>
+<rect x="264" y="64" width="174" height="24" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+<text x="248" y="113" fill="#090d16" font-size="11" font-family="'Space Grotesk', system-ui, sans-serif" font-weight="600" text-anchor="end">Create the team</text>
+<rect x="440" y="96" width="126" height="24" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1"/>
+<text x="248" y="145" fill="#090d16" font-size="11" font-family="'Space Grotesk', system-ui, sans-serif" font-weight="600" text-anchor="end">Kickoff + RED</text>
+<rect x="568" y="128" width="62" height="24" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1"/>
+<text x="248" y="177" fill="#090d16" font-size="11" font-family="'Space Grotesk', system-ui, sans-serif" font-weight="600" text-anchor="end">Room hypothesis</text>
+<rect x="632" y="160" width="46" height="24" rx="4" fill="#fffbeb" stroke="#b45309" stroke-width="1.8"/>
+<text x="248" y="209" fill="#090d16" font-size="11" font-family="'Space Grotesk', system-ui, sans-serif" font-weight="600" text-anchor="end">Compare + patch</text>
+<rect x="680" y="192" width="142" height="24" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1"/>
+<text x="248" y="241" fill="#090d16" font-size="11" font-family="'Space Grotesk', system-ui, sans-serif" font-weight="600" text-anchor="end">Verify same SHA</text>
+<rect x="824" y="224" width="110" height="24" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1"/>
+<text x="248" y="273" fill="#090d16" font-size="11" font-family="'Space Grotesk', system-ui, sans-serif" font-weight="600" text-anchor="end">Evidence + PR</text>
+<rect x="936" y="256" width="46" height="24" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1"/>
+<text x="248" y="305" fill="#090d16" font-size="11" font-family="'Space Grotesk', system-ui, sans-serif" font-weight="600" text-anchor="end">Act III · verdict</text>
+<rect x="984" y="288" width="158" height="24" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+<text x="248" y="337" fill="#090d16" font-size="11" font-family="'Space Grotesk', system-ui, sans-serif" font-weight="600" text-anchor="end">Questions</text>
+<rect x="1144" y="320" width="62" height="24" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+<text x="248" y="369" fill="#090d16" font-size="11" font-family="'Space Grotesk', system-ui, sans-serif" font-weight="600" text-anchor="end">Handoff to Debbie</text>
+<rect x="1208" y="352" width="14" height="24" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+<line x1="824" y1="56" x2="824" y2="392" stroke="#b45309" stroke-width="1.8" stroke-dasharray="5,4"/>
+<rect x="762" y="402" width="124" height="20" rx="3" fill="#ffffff"/>
+<text x="824" y="416" fill="#b45309" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.06em">11:35 TIMEBOX</text>
+</svg>

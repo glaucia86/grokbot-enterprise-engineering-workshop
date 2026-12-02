@@ -11,7 +11,6 @@ function mount(prefix: string, edition: string) {
 }
 
 mount("/workshop/", "slides");
-if (process.argv.includes("--presenter")) mount("/presenter/", "slides-presenter");
 
 const server = Bun.serve({
   hostname: "127.0.0.1",
@@ -23,4 +22,3 @@ const server = Bun.serve({
 });
 
 console.log("Workshop slides at " + new URL("workshop/", server.url));
-if (paths.has("/presenter/")) console.log("Presenter edition at " + new URL("presenter/", server.url));

@@ -76,7 +76,9 @@ In **PH-42 (*Concurrent Procurement Approval Violates Financial and Tenant Isola
 
 Procurement Hub is a **modular monolith**. When an approver submits a decision, a Next.js route validates the input with Zod. The server uses the session and membership record to identify the approver, their tenant and their approval limit. The application layer calls a repository interface, and the domain defines approval rules and represents money in integer cents. For a successful approval, the PostgreSQL adapter updates the request and its cost center, records the financial commitment, and appends the audit event in one transaction. Read the architecture and API contracts (`SPEC.md`) in your assigned lab checkout.
 
-![Approval flow from the browser through Next.js validation and procurement rules to the PostgreSQL budget and audit transaction](slides/assets/architecture.svg)
+![Approval flow from the browser through the Next.js route and domain rules to the PostgreSQL budget and audit write](docs/diagrams/svg/system-map.svg)
+
+![Data model: tenants, cost centers, purchase requests, financial commitments and audit events](docs/diagrams/svg/data-model.svg)
 
 ## The Five Grok Bots
 
@@ -87,6 +89,8 @@ Procurement Hub is a **modular monolith**. When an approver submits a decision, 
 | **PH Quality** | Checks the candidate independently. For the two $7,000 requests, it compares the API responses with the database and looks for one commitment and $3,000 left. |
 | **PH Security** | Reviews the same commit for tenant isolation and approval limits, including whether a retry still requires authorization. |
 | **PH Platform** | Prepares the lab and assembles the verification results for review, identifying the exact Git commit tested. |
+
+![Swimlane of the five bots and the human reviewer during the PH-42 demo](docs/diagrams/svg/bot-team.svg)
 
 Glau runs the checks in the local lab and shares sanitized results with the bots. Quality and Security return findings to Engineer. Glau reviews the evidence and decides whether to merge. [Team roles and review protocol](docs/agents/AGENT-ROLES.md)
 

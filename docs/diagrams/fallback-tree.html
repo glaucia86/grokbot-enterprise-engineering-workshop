@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What to do when a live step stalls</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --color-paper: #ffffff; --color-ink: #090d16; --color-muted: #334155; --font-display: 'Space Grotesk', system-ui, sans-serif; --font-sans: 'Inter', system-ui, sans-serif; --font-mono: 'Geist Mono', ui-monospace, monospace; }
+body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+.frame { max-width: 1280px; width: 100%; }
+.diagram-container { width: 100%; overflow-x: auto; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+h1 { font-family: var(--font-display); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 1.5rem; }
+svg { width: 100%; min-width: 1280px; display: block; }
+@media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+</style>
+</head>
+<body>
+<div class="frame">
+<p class="eyebrow">Flowchart · Procurement Hub PH-42</p>
+<h1>What to do when a live step stalls</h1>
+<div class="diagram-container">
+<svg viewBox="0 0 1280 504" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fallback-tree-title fallback-tree-desc">
+<title id="fallback-tree-title">What to do when a live step stalls</title>
+<desc id="fallback-tree-desc">Fallback decision tree: a stalled bot creation uses its hidden backup, a pending patch at 11:35 uses the prepared patch, and a stalled command is marked blocked with the prepared summary, always announcing the source.</desc>
+<defs><marker id="fallback-tree-arrow-muted" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#334155"/></marker><marker id="fallback-tree-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b45309"/></marker><marker id="fallback-tree-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1d4ed8"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<path d="M 640 104 L 640 152" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#fallback-tree-arrow-muted)"/>
+<path d="M 560 208 L 224 208 Q 216 208 216 216 L 216 296" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#fallback-tree-arrow-muted)"/>
+<rect x="366" y="180" width="44" height="20" rx="3" fill="#ffffff"/>
+<text x="388" y="194" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.06em">BOT</text>
+<path d="M 640 264 L 640 296" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#fallback-tree-arrow-muted)"/>
+<rect x="662" y="270" width="60" height="20" rx="3" fill="#ffffff"/>
+<text x="692" y="284" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.06em">PATCH</text>
+<path d="M 720 208 L 1056 208 Q 1064 208 1064 216 L 1064 296" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#fallback-tree-arrow-muted)"/>
+<rect x="830" y="180" width="124" height="20" rx="3" fill="#ffffff"/>
+<text x="892" y="194" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.06em">COMMAND OR DB</text>
+<path d="M 216 376 L 216 424 Q 216 432 224 432 L 520 432" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#fallback-tree-arrow-muted)"/>
+<path d="M 640 376 L 640 400" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#fallback-tree-arrow-muted)"/>
+<path d="M 1064 376 L 1064 424 Q 1064 432 1056 432 L 760 432" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#fallback-tree-arrow-muted)"/>
+<rect x="520" y="40" width="240" height="64" rx="6" fill="#ffffff"/>
+<rect x="520" y="40" width="240" height="64" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1"/>
+<text x="640" y="67" fill="#090d16" font-size="16" font-weight="600" font-family="'Space Grotesk', system-ui, sans-serif" text-anchor="middle">A live step stalls</text>
+<text x="640" y="87" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">past its time cap</text>
+<polygon points="640,152 720,208 640,264 560,208" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="640" y="214" fill="#090d16" font-size="14" font-family="'Space Grotesk', system-ui, sans-serif" font-weight="600" text-anchor="middle">Which step?</text>
+<rect x="96" y="296" width="240" height="80" rx="6" fill="#ffffff"/>
+<rect x="96" y="296" width="240" height="80" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+<text x="216" y="331" fill="#090d16" font-size="16" font-weight="600" font-family="'Space Grotesk', system-ui, sans-serif" text-anchor="middle">Unhide its backup</text>
+<text x="216" y="351" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">after 90 s · say so</text>
+<rect x="520" y="296" width="240" height="80" rx="6" fill="#ffffff"/>
+<rect x="520" y="296" width="240" height="80" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+<text x="640" y="331" fill="#090d16" font-size="16" font-weight="600" font-family="'Space Grotesk', system-ui, sans-serif" text-anchor="middle">Apply prepared patch</text>
+<text x="640" y="351" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">at 11:35 · say so</text>
+<rect x="944" y="296" width="240" height="80" rx="6" fill="#ffffff"/>
+<rect x="944" y="296" width="240" height="80" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+<text x="1064" y="331" fill="#090d16" font-size="16" font-weight="600" font-family="'Space Grotesk', system-ui, sans-serif" text-anchor="middle">Mark it BLOCKED</text>
+<text x="1064" y="351" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">open prepared summary</text>
+<rect x="520" y="400" width="240" height="64" rx="6" fill="#ffffff"/>
+<rect x="520" y="400" width="240" height="64" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="1.8"/>
+<text x="640" y="427" fill="#090d16" font-size="16" font-weight="600" font-family="'Space Grotesk', system-ui, sans-serif" text-anchor="middle">Read the SHA aloud</text>
+<text x="640" y="447" fill="#b45309" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">then continue</text>
+</svg>
+</div>
+</div>
+</body>
+</html>

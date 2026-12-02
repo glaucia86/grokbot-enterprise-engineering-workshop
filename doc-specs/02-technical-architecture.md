@@ -8,23 +8,11 @@ The [domain model](DOMAIN-MODEL.md) defines the vocabulary and invariants. API a
 
 Use a modular monolith. One Next.js application exposes a browser interface and HTTP API, with TypeScript domain/application logic and PostgreSQL for persistence. Avoid microservices and external identity infrastructure in the core lab. Domain rules are pure where practical; transaction, HTTP and identity concerns remain at explicit boundaries.
 
-```mermaid
-flowchart TD
-  UI[Procurement dashboard] --> API[Next.js route handlers]
-  API --> Auth[Session and membership resolution]
-  API --> App[Application use cases]
-  App --> Domain[Domain types and transition rules]
-  App --> Ports[Repository and transaction ports]
-  Infra[Drizzle / PostgreSQL adapters] --> Ports
-  Infra --> DB[(PostgreSQL: requests + audit)]
-  Agent[GrokBot / coding agent] --> Work[Isolated checkout and lab environment]
-  Work --> Harness[Verification skill + executable scripts]
-  Harness --> UI
-  Harness --> API
-  Harness --> DB
-  Work --> PR[Pull request + evidence]
-  PR --> CI[Independent CI + human review]
-```
+![The engineering loop around the app: product runtime and engineering environment](../docs/diagrams/svg/engineering-loop.svg)
+
+![Data model of an approval](../docs/diagrams/svg/data-model.svg)
+
+Sources: `docs/diagrams/engineering-loop.html` and `docs/diagrams/data-model.html` (`bun run diagrams:build`).
 
 The agent does not participate in purchase approvals; it is an engineering tool. The harness inspects a disposable database through a read-only verification role where practical. The proposed dependency direction is enforced with lint/import boundaries: domain does not import application, framework or persistence; application depends on domain and ports; infrastructure implements ports; route handlers compose dependencies and translate external inputs/errors.
 

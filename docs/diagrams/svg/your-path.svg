@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1280 264" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="your-path-title your-path-desc" id="your-path-root">
+<title id="your-path-title">Verify your own fix the same way</title>
+<desc id="your-path-desc">Four steps for participants: run the starter profile, commit your fix, run the solution profile on your commit, and draft the pull request locally.</desc>
+<defs>
+      <style>#your-path-root { --color-paper: #ffffff; --color-ink: #090d16; --color-muted: #334155; --font-display: 'Space Grotesk', system-ui, sans-serif; --font-sans: 'Inter', system-ui, sans-serif; --font-mono: 'Geist Mono', ui-monospace, monospace; }
+      #your-path-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #your-path-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#your-path-root .diagram-container { overflow-x: visible; }
+}</style><marker id="your-path-your-path-arrow-muted" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#334155"/></marker><marker id="your-path-your-path-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#047857"/></marker><marker id="your-path-your-path-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1d4ed8"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="40" y="64" width="264" height="96" rx="6" fill="#ffffff"/>
+<rect x="40" y="64" width="264" height="96" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+<text x="172" y="93" fill="#475569" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600" text-anchor="middle" letter-spacing="0.16em">01</text>
+<text x="172" y="117" fill="#090d16" font-size="16" font-weight="600" font-family="'Space Grotesk', system-ui, sans-serif" text-anchor="middle">Baseline</text>
+<text x="172" y="137" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">verify:all --slice starter</text>
+<text x="172" y="192" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">expects PH-42 to fail</text>
+<path d="M 304 112 L 344 112" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#your-path-your-path-arrow-muted)"/>
+<rect x="344" y="64" width="264" height="96" rx="6" fill="#ffffff"/>
+<rect x="344" y="64" width="264" height="96" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+<text x="476" y="93" fill="#475569" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600" text-anchor="middle" letter-spacing="0.16em">02</text>
+<text x="476" y="117" fill="#090d16" font-size="16" font-weight="600" font-family="'Space Grotesk', system-ui, sans-serif" text-anchor="middle">Your fix</text>
+<text x="476" y="137" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">git commit</text>
+<text x="476" y="192" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">on fix/ph42-my-attempt</text>
+<path d="M 608 112 L 648 112" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#your-path-your-path-arrow-muted)"/>
+<rect x="648" y="64" width="264" height="96" rx="6" fill="#ffffff"/>
+<rect x="648" y="64" width="264" height="96" rx="6" fill="#ecfdf5" stroke="#047857" stroke-width="1.8"/>
+<text x="780" y="93" fill="#047857" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600" text-anchor="middle" letter-spacing="0.16em">03</text>
+<text x="780" y="117" fill="#090d16" font-size="16" font-weight="600" font-family="'Space Grotesk', system-ui, sans-serif" text-anchor="middle">Candidate</text>
+<text x="780" y="137" fill="#047857" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">verify:all --slice solution</text>
+<text x="780" y="192" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">checks your commit</text>
+<path d="M 912 112 L 952 112" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#your-path-your-path-arrow-muted)"/>
+<rect x="952" y="64" width="264" height="96" rx="6" fill="#ffffff"/>
+<rect x="952" y="64" width="264" height="96" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+<text x="1084" y="93" fill="#475569" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600" text-anchor="middle" letter-spacing="0.16em">04</text>
+<text x="1084" y="117" fill="#090d16" font-size="16" font-weight="600" font-family="'Space Grotesk', system-ui, sans-serif" text-anchor="middle">Review</text>
+<text x="1084" y="137" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">pull_request_template.md</text>
+<text x="1084" y="192" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">local draft PR</text>
+<text x="40" y="240" fill="#475569" font-size="14" font-family="'Inter', system-ui, sans-serif" font-weight="500">Push only to a review repository the organizer authorizes.</text>
+</svg>

@@ -14,7 +14,7 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
-    command: "bun slides/serve.ts --presenter",
+    command: "bun slides/serve.ts",
     cwd: root,
     url: baseURL + "/workshop/",
   },

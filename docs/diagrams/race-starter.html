@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Two reads of the same $10,000</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --color-paper: #07090f; --color-ink: #f8fafc; --color-muted: #cbd5e1; --font-display: 'Space Grotesk', system-ui, sans-serif; --font-sans: 'Inter', system-ui, sans-serif; --font-mono: 'Geist Mono', ui-monospace, monospace; }
+body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+.frame { max-width: 1200px; width: 100%; }
+.diagram-container { width: 100%; overflow-x: auto; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+h1 { font-family: var(--font-display); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 1.5rem; }
+svg { width: 100%; min-width: 1200px; display: block; }
+@media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+</style>
+</head>
+<body>
+<div class="frame">
+<p class="eyebrow">Sequence · Procurement Hub PH-42</p>
+<h1>Two reads of the same $10,000</h1>
+<div class="diagram-container">
+<svg viewBox="0 0 1200 528" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="race-starter-title race-starter-desc">
+<title id="race-starter-title">Two reads of the same $10,000</title>
+<desc id="race-starter-desc">Sequence of the starter path: both transactions read the Engineering budget at $10,000 before either writes, both post $7,000, both return 200, and the cost center ends $4,000 over budget.</desc>
+<defs><marker id="race-starter-arrow-muted" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#cbd5e1"/></marker><marker id="race-starter-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#f87171"/></marker><marker id="race-starter-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#38bdf8"/></marker></defs>
+<rect width="100%" height="100%" fill="#07090f"/>
+<line x1="204" y1="104" x2="204" y2="408" stroke="#2c364d" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="600" y1="104" x2="600" y2="408" stroke="#2c364d" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="996" y1="104" x2="996" y2="408" stroke="#2c364d" stroke-width="1" stroke-dasharray="3,3"/>
+<rect x="88" y="40" width="232" height="64" rx="6" fill="#07090f"/>
+<rect x="88" y="40" width="232" height="64" rx="6" fill="#121929" stroke="#2c364d" stroke-width="1.1"/>
+<text x="204" y="67" fill="#f8fafc" font-size="16" font-weight="600" font-family="'Space Grotesk', system-ui, sans-serif" text-anchor="middle">Transaction A</text>
+<text x="204" y="87" fill="#cbd5e1" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">request A · $7,000</text>
+<rect x="484" y="40" width="232" height="64" rx="6" fill="#07090f"/>
+<rect x="484" y="40" width="232" height="64" rx="6" fill="#141c2e" stroke="#94a3b8" stroke-width="1.1"/>
+<text x="600" y="67" fill="#f8fafc" font-size="16" font-weight="600" font-family="'Space Grotesk', system-ui, sans-serif" text-anchor="middle">Cost center row</text>
+<text x="600" y="87" fill="#cbd5e1" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Engineering · $10,000</text>
+<rect x="880" y="40" width="232" height="64" rx="6" fill="#07090f"/>
+<rect x="880" y="40" width="232" height="64" rx="6" fill="#121929" stroke="#2c364d" stroke-width="1.1"/>
+<text x="996" y="67" fill="#f8fafc" font-size="16" font-weight="600" font-family="'Space Grotesk', system-ui, sans-serif" text-anchor="middle">Transaction B</text>
+<text x="996" y="87" fill="#cbd5e1" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">request B · $7,000</text>
+<g data-step="1">
+<path d="M 204 168 L 596 168" fill="none" stroke="#cbd5e1" stroke-width="1.3" marker-end="url(#race-starter-arrow-muted)"/>
+<rect x="344" y="140" width="116" height="20" rx="3" fill="#07090f"/>
+<text x="402" y="154" fill="#cbd5e1" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.06em">READ $10,000</text>
+<path d="M 996 200 L 604 200" fill="none" stroke="#cbd5e1" stroke-width="1.3" marker-end="url(#race-starter-arrow-muted)"/>
+<rect x="740" y="172" width="116" height="20" rx="3" fill="#07090f"/>
+<text x="798" y="186" fill="#cbd5e1" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.06em">READ $10,000</text>
+</g>
+<g data-step="2">
+<path d="M 204 264 L 596 264" fill="none" stroke="#cbd5e1" stroke-width="1.3" marker-end="url(#race-starter-arrow-muted)"/>
+<rect x="348" y="236" width="108" height="20" rx="3" fill="#07090f"/>
+<text x="402" y="250" fill="#cbd5e1" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.06em">POST $7,000</text>
+<path d="M 996 296 L 604 296" fill="none" stroke="#f87171" stroke-width="1.8" marker-end="url(#race-starter-arrow-accent)"/>
+<rect x="744" y="268" width="108" height="20" rx="3" fill="#07090f"/>
+<text x="798" y="282" fill="#f87171" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.06em">POST $7,000</text>
+</g>
+<g data-step="3">
+<path d="M 600 360 L 208 360" fill="none" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#race-starter-arrow-muted)"/>
+<rect x="344" y="332" width="116" height="20" rx="3" fill="#07090f"/>
+<text x="402" y="346" fill="#cbd5e1" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.06em">200 APPROVED</text>
+<path d="M 600 392 L 992 392" fill="none" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#race-starter-arrow-muted)"/>
+<rect x="740" y="364" width="116" height="20" rx="3" fill="#07090f"/>
+<text x="798" y="378" fill="#cbd5e1" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.06em">200 APPROVED</text>
+<rect x="452" y="424" width="296" height="72" rx="6" fill="#07090f"/>
+<rect x="452" y="424" width="296" height="72" rx="6" fill="#231116" stroke="#f87171" stroke-width="1.8"/>
+<text x="600" y="455" fill="#f8fafc" font-size="16" font-weight="600" font-family="'Space Grotesk', system-ui, sans-serif" text-anchor="middle">$14,000 committed</text>
+<text x="600" y="475" fill="#f87171" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">available −$4,000</text>
+</g>
+</svg>
+</div>
+</div>
+</body>
+</html>

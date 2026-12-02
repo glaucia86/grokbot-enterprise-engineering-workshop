@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What a decision may do to a request</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --color-paper: #ffffff; --color-ink: #090d16; --color-muted: #334155; --font-display: 'Space Grotesk', system-ui, sans-serif; --font-sans: 'Inter', system-ui, sans-serif; --font-mono: 'Geist Mono', ui-monospace, monospace; }
+body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+.frame { max-width: 1200px; width: 100%; }
+.diagram-container { width: 100%; overflow-x: auto; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+h1 { font-family: var(--font-display); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 1.5rem; }
+svg { width: 100%; min-width: 1200px; display: block; }
+@media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+</style>
+</head>
+<body>
+<div class="frame">
+<p class="eyebrow">State machine · Procurement Hub PH-42</p>
+<h1>What a decision may do to a request</h1>
+<div class="diagram-container">
+<svg viewBox="0 0 1200 336" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="approval-states-title approval-states-desc">
+<title id="approval-states-title">What a decision may do to a request</title>
+<desc id="approval-states-desc">State machine of a purchase request: submitted requests are pending, an approval or rejection ends them, and an approval refused for budget returns 409 and leaves the request pending.</desc>
+<defs><marker id="approval-states-arrow-muted" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#334155"/></marker><marker id="approval-states-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#dc2626"/></marker><marker id="approval-states-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1d4ed8"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<circle cx="76" cy="160" r="10" fill="#090d16"/>
+<path d="M 88 160 L 200 160" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#approval-states-arrow-muted)"/>
+<rect x="110" y="132" width="68" height="20" rx="3" fill="#ffffff"/>
+<text x="144" y="146" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.06em">SUBMIT</text>
+<path d="M 400 148 L 452 148 Q 460 148 460 140 L 460 88 Q 460 80 468 80 L 640 80" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#approval-states-arrow-muted)"/>
+<rect x="488" y="52" width="124" height="20" rx="3" fill="#ffffff"/>
+<text x="550" y="66" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.06em">APPROVE · 200</text>
+<path d="M 400 172 L 452 172 Q 460 172 460 180 L 460 232 Q 460 240 468 240 L 640 240" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#approval-states-arrow-muted)"/>
+<rect x="492" y="212" width="116" height="20" rx="3" fill="#ffffff"/>
+<text x="550" y="226" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.06em">REJECT · 200</text>
+<path d="M 264 200 L 264 256 Q 264 264 272 264 L 328 264 Q 336 264 336 256 L 336 200" fill="none" stroke="#dc2626" stroke-width="1.8" marker-end="url(#approval-states-arrow-accent)"/>
+<rect x="250" y="278" width="100" height="20" rx="3" fill="#ffffff"/>
+<text x="300" y="292" fill="#dc2626" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.06em">409 BUDGET</text>
+<rect x="200" y="120" width="200" height="80" rx="6" fill="#ffffff"/>
+<rect x="200" y="120" width="200" height="80" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+<text x="300" y="141" fill="#475569" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600" text-anchor="middle" letter-spacing="0.16em">STATE</text>
+<text x="300" y="165" fill="#090d16" font-size="16" font-weight="600" font-family="'Space Grotesk', system-ui, sans-serif" text-anchor="middle">PENDING</text>
+<text x="300" y="185" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">awaiting decision</text>
+<rect x="640" y="40" width="240" height="80" rx="6" fill="#ffffff"/>
+<rect x="640" y="40" width="240" height="80" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+<text x="760" y="61" fill="#475569" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600" text-anchor="middle" letter-spacing="0.16em">FINAL</text>
+<text x="760" y="85" fill="#090d16" font-size="16" font-weight="600" font-family="'Space Grotesk', system-ui, sans-serif" text-anchor="middle">APPROVED</text>
+<text x="760" y="105" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">commitment posted</text>
+<rect x="640" y="200" width="240" height="80" rx="6" fill="#ffffff"/>
+<rect x="640" y="200" width="240" height="80" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+<text x="760" y="221" fill="#475569" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600" text-anchor="middle" letter-spacing="0.16em">FINAL</text>
+<text x="760" y="245" fill="#090d16" font-size="16" font-weight="600" font-family="'Space Grotesk', system-ui, sans-serif" text-anchor="middle">REJECTED</text>
+<text x="760" y="265" fill="#334155" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">no commitment</text>
+<text x="640" y="320" fill="#475569" font-size="14" font-family="'Inter', system-ui, sans-serif" font-weight="500">A refused approval is not a rejection: the request simply stays pending.</text>
+</svg>
+</div>
+</div>
+</body>
+</html>
