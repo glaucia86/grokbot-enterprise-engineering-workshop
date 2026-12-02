@@ -3,13 +3,17 @@ import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "vitest";
-import { applyParticipantEdits, findBrokenLinks, findSpoilers, moveLabBarrierBeforeBudgetRead } from "../participant-edition";
+import { applyParticipantEdits, findBrokenLinks, findSpoilers, instrumentParticipantApproval } from "../participant-edition";
 import { root } from "../runtime";
 
 const starterDecide = [
+  'import { waitForLabSyncBarrier } from "./lab-sync-barrier";',
+  '  async decide(actor, id, input, options) {',
+  '    return getLabDatabase().transaction(async (transaction) => {',
   '      if (record.status !== "PENDING") return { kind: "invalid-transition" };',
   "",
   "      const [center] = await transaction.select();",
+  '      if (!center) return { kind: "not-found" };',
   '      if (input.decision === "APPROVE") {',
   "        // Intentional PH-42 starter defect: checks stale budget snapshot without row locking",
   "        // or database CHECK constraints, allowing concurrent approvals to overspend.",
@@ -18,6 +22,7 @@ const starterDecide = [
   "        await waitForLabSyncBarrier(options.labSyncBarrier);",
   "",
   "        const [nextCenter] = await transaction.update();",
+  '    }, { isolationLevel: "read committed" });',
 ].join("\n");
 
 test("the spoiler guard flags the fix vocabulary and ignores neutral text", () => {
@@ -39,11 +44,13 @@ test("the link check resolves relative Markdown links and skips external ones", 
   assert.deepEqual(findBrokenLinks(files, (path) => present.has(path)), ["AGENTS.md: docs/governance/ENTERPRISE-GOVERNANCE.md"]);
 });
 
-test("the lab barrier moves before the budget read so a serialized fix cannot time out at it", () => {
-  const moved = moveLabBarrierBeforeBudgetRead(starterDecide);
-  assert.equal(moved.match(/waitForLabSyncBarrier/g)?.length, 1);
-  assert.ok(moved.indexOf("waitForLabSyncBarrier") < moved.indexOf("const [center]"));
-  assert.ok(moved.includes("return;\n\n        const [nextCenter]"));
+test("the overlay registers before the budget read and waits before checking or writing the budget", () => {
+  const instrumented = instrumentParticipantApproval(starterDecide);
+  assert.doesNotMatch(instrumented, /waitForLabSyncBarrier/);
+  assert.ok(instrumented.indexOf("withLabSyncParticipant<") < instrumented.indexOf("const [center]"));
+  assert.ok(instrumented.indexOf("const [center]") < instrumented.indexOf("await afterBudgetRead"));
+  assert.ok(instrumented.indexOf("await afterBudgetRead") < instrumented.indexOf("if (!canCommitAmount"));
+  assert.match(instrumented, /return;\n\n +const \[nextCenter\]/);
 });
 
 test("participant edits remove the fix from the shipped specification and starter source", async () => {
@@ -55,17 +62,21 @@ test("participant edits remove the fix from the shipped specification and starte
       await writeFile(join(directory, path), await Bun.file(join(root, path)).text());
     }
     const repository = "src/modules/procurement/infrastructure/postgres-requests.ts";
+    const route = "src/app/api/purchase-requests/[id]/decision/route.ts";
     await mkdir(join(directory, repository, ".."), { recursive: true });
+    await mkdir(join(directory, route, ".."), { recursive: true });
     await writeFile(join(directory, repository), starterDecide);
+    await writeFile(join(directory, route), "      labSyncBarrier,\n");
 
     await applyParticipantEdits(directory);
 
     const edited = new Map<string, string>();
-    for (const path of [...shipped, repository]) edited.set(path, await Bun.file(join(directory, path)).text());
+    for (const path of [...shipped, repository, route]) edited.set(path, await Bun.file(join(directory, path)).text());
     assert.deepEqual(findSpoilers(edited), []);
     assert.match(edited.get("SPEC.md")!, /## 4\. Approval Contract/);
     assert.match(edited.get("SPEC.md")!, /## 5\. HTTP API Contracts/);
     assert.match(edited.get(repository)!, /canCommitAmount/);
+    assert.match(edited.get(route)!, /labSyncSignal: request.signal/);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

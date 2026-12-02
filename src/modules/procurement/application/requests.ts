@@ -18,6 +18,7 @@ export type SubmissionResult =
 export type DecisionOptions = {
   idempotencyKey: string;
   labSyncBarrier?: string;
+  labSyncSignal?: AbortSignal;
 };
 
 export type DecisionResult =
