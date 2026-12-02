@@ -1,148 +1,131 @@
 # Facilitator Guide — 60-Minute Live Workshop Runbook
 
 **Session:** *GrokBot for Enterprise Engineering Workflows: From Issue to Verified Pull Request*  
-**Event:** Packt Advanced Workshop · December 11, 2026 · **Duration:** 60 minutes  
+**Event:** Packt Advanced Workshop · December 11, 2026 · 11:00–12:00 BRT · handoff to Debbie O’Brien at 12:00  
 **Audience:** Principal/Staff Engineers, Architects, Tech Leads, Engineering Managers
 
-> **Integrity Rule:** Never present pre-captured or rehearsal artifacts as results generated live. If you switch to a fallback artifact or recovery checkpoint, announce it transparently with its original commit SHA and run ID.
+Glau operates the local Windows lab and makes the human review decision. Project the audience deck. Keep the speaker view (**S**) and the [five bot profiles](../../slides/grokbot-profiles.md) on the reading screen. The [talk track](../../slides/presenter-guide.md) is embedded in the published deck; the bot profiles are never copied into it.
+
+> **Integrity rule:** Never present a pre-captured or rehearsal artifact as a live result. Every result on stage carries one label: **historical** (recorded earlier, named by its SHA), **expected** (what a check should show), **live** (only after it appears in the terminal), **prepared** (verified reference, announced aloud) or **exercise** (built for a vote). A live check that cannot run is **BLOCKED**; a live check that fails stays **FAIL**.
+
+> **Spoiler rule:** Participants form their own hypothesis before seeing any design. Do not show the adapter, the corrected trace or the reference diff, or describe the mechanism of the fix, before slide 11 (`#/race`). The room hypothesis on slide 10 comes first.
 
 ---
 
-## 1. Pre-Session Environment Checklist (T-30 min)
+## 1. Pre-Session Checklist (T-60 to T-10 min)
 
-1. Prepare TWO clean local checkouts (or use checkpoint tags cleanly):
-   - **Demo checkout** on `workshop/starter` (with `.env` copied, `bun install --frozen-lockfile`, `bun run browser:install`, `bun run lab:bootstrap`, `bun run lab:seed:ph42`, and `bun run dev` running at `http://127.0.0.1:3000`).
-   - **Pre-cached Docker images:** `postgres:18.7` AND `eclipse-temurin:21-jre-alpine`, plus cached `artifacts/.cache/tla2tools-1.7.4.jar` so `verify:formal` runs offline in <5 seconds!
-2. Open windows in presentation order (keep presenter notes on private screen):
-   - Reveal.js presenter deck (`bun run slides:preview:presenter`, press `S` for speaker notes; audience window at `#/start`).
-   - Browser tab at `http://127.0.0.1:3000` (signed in as `northstar-approver`, showing `CC-ENG-01` with `$10,000.00` available and Request A & B `$7,000.00` each).
-   - Terminal zoomed to 18–20pt at demo repo root.
-   - Authenticated GrokBot workspace on a fresh branch `fix/ph42-live` from `workshop/starter`.
-   - GitHub PR & Actions tab pre-opened for Pillar 04 walkthrough.
-3. Keep `.env`, session cookies, and raw credentials off-screen.
+1. **Participant distribution.** Confirm with the organizer that `starter.bundle`, `guided.bundle` and the matching `manifest.json` have been delivered through the approved channel. Verify one bundle yourself with the Participant Guide §4 block in a scratch directory. The reference edition is **not** part of this distribution.
+2. **Demo checkout** on `workshop/starter`: copy `.env`, then `bun install --frozen-lockfile`, `bun run browser:install`, `bun run lab:bootstrap`, `bun run lab:seed:ph42`, and keep `bun run dev` running at `http://127.0.0.1:3000`. Create the working branch `fix/ph42-live`.
+3. **Verified reference checkout** in a separate directory, for the 11:35 timebox. Record its SHA.
+4. **Caches:** `postgres:18.7` and `eclipse-temurin:21-jre-alpine` pulled; `artifacts/.cache/tla2tools-1.7.4.jar` present.
+5. **Grok Bot:** signed in, sidebar clean, five hidden backups prepared as described in `grokbot-profiles.md`. Do **not** pre-create the five stage bots; they are created live on slide 8.
+6. **Deck:** `bun run slides:verify`, then open the GitHub Pages deck or `bun run slides:preview` at `#/start`, and press **F** and **S**. The speaker view's pacing timer follows each slide's `data-timing`.
+7. **Windows, in this order:** deck (shared), Grok Bot, terminal at the demo checkout (18–20 pt), browser at `http://127.0.0.1:3000` signed in as `northstar-approver`, evidence summaries (§3). Keep `.env`, cookies and credentials off-screen.
 
 ---
 
-## 2. Minute-by-Minute 60-Minute Schedule
+## 2. Running Order (20 slides, 60 minutes)
 
-### Segment 1 (`00:00–05:00`) — Enterprise Business Context & Production Incident
-- **Slides:** `#/start`, `#/trust`, `#/invariant`
-- **Browser:** Open `http://127.0.0.1:3000` showing `CC-ENG-01` (*Platform Engineering Q4*: `$10,000.00` allocated, `$0.00` committed) and the two `$7,000.00` `PENDING` requests (*Cloud Security Audit Tooling* and *CI Runner Capacity Expansion*).
-- **Narrative:** Frame the reviewer's question: *"What evidence would you demand before approving an agent-written PR touching financial budgets?"* Introduce `PH-42` (`$7k + $7k` concurrently against `$10k`) and `INV-01`–`INV-10`.
+| BRT | Slide | Operator action | Expected result |
+| --- | --- | --- | --- |
+| 11:00–11:01 | 1 `#/start` | Welcome. | Title and five bots on screen. |
+| 11:01–11:03 | 2 `#/follow-along` | Explain bundle + manifest and Participant Guide §4 before any repository is shown. | Room knows how to start, or to follow the screen. |
+| 11:03–11:05 | 3 `#/trust` | Vote: how many approvals should succeed? 30 s timer. | Answers in chat; you expect one. |
+| 11:05–11:06 | 4 `#/try-the-app` | Prepared reference capture. | $3,000 left in Engineering. |
+| 11:06–11:08 | 5 `#/trust-pyramid` | Five fragments. | Five layers named. |
+| 11:08–11:09 | 6 `#/procurement-hub` | Acceptance contract INV-01/INV-02. | Equation read. |
+| 11:09–11:11 | 7 `#/boundaries` | Run `bun run verify:architecture` live. | `"status":"pass"`, five fixtures rejected. |
+| 11:11–11:19 | 8 `#/live-demo` | **Live demo starts.** Create PH Lead, Engineer, Quality, Security, Platform. One fragment per bot. | Five bots with role messages sent. |
+| 11:19–11:23 | 9 `#/reproduce` | Kickoff to PH Lead. Run `bun run ph42:reproduce` on the starter **live**; refresh the app. Slide capture is **historical** `5377971`. | Exit `1`, `[200, 200]`, `-400000` available. |
+| 11:23–11:26 | 10 `#/hypothesis` | Room hypothesis with the 90 s timer. Paste Participant Guide §14 prompt to PH Engineer. | Testable sentences in chat, before any code. |
+| 11:26–11:28 | 11 `#/race` | Authorized technical comparison begins: starter interleaving. | Two reads, two commits, −$4,000. |
+| 11:28–11:30 | 12 `#/runtime` | Reference design trace (auto-animates from slide 11). | Lock, commit, decide; $3,000 left. |
+| 11:30–11:35 | 13 `#/agent-loop` | Apply and commit Engineer’s patch; read the candidate SHA; one bounded loop check. **11:35 timebox.** | Candidate committed, clean worktree. |
+| 11:35–11:42 | 14 `#/verify-live` | `bun run ph42:reproduce --isolated` and `bun run test:security` on the candidate SHA. Slide shows **expected** values. | `[200, 409]`, `700000` committed, one commitment; revocation returns 403. |
+| 11:42–11:45 | 15 `#/run-harness` | Feature Map, Platform packet, local draft PR. **Demo complete.** | Packet bound to one SHA; PR not pushed. |
+| 11:45–11:48 | 16 `#/review` | **Exercise** vote: approve or hold? 30 s timer. | Expected answer **HOLD**: security ran on `67d5f4e`, not `6ba0bed`. |
+| 11:48–11:51 | 17 `#/optional-extension` | **Prepared** TLC summary. First slide to cut if behind. | Exit 12 counterexample; exit 0 with 225 states. |
+| 11:51–11:53 | 18 `#/your-path` | Starter profile → own commit → solution profile → local draft PR. | Room knows its own verification path. |
+| 11:53–11:55 | 19 `#/takeaways` | Feature Map template. | One template per team. |
+| 11:55–12:00 | 20 `#/questions` | Q&A until 11:59, then hand off to Debbie. | Stage released at 12:00. |
 
-### Segment 2 (`05:00–12:00`) — Trust Pyramid & Enforceable Architecture (Pillar 01)
-- **Slides:** `#/trust-pyramid`, `#/procurement-hub`, `#/boundaries`
-- **Live Terminal Command (1 min):**
+### Agent task prompt (slide 10)
 
-```bash
-bun run verify:architecture
-```
+Paste [Participant Guide §14](PARTICIPANT-GUIDE.md#14-agent-task-prompt) unchanged into PH Engineer’s chat, followed by the sanitized live RED excerpt. It asks the agent to form and test its own hypothesis and to propose the smallest defensible change. Do not add implementation hints, and do not share Engineer’s reply until slide 11.
 
-- **Expected Output:** JSON `"status": "pass"` showing ESLint rejecting 5 real violations (`domain` importing `drizzle-orm`, `domain` using `Number.parseFloat`, `application` importing `infrastructure`, `infrastructure` importing `next/headers`, UI importing `lab-database`).
-- **Key Takeaway:** Move recurring agent corrections down the Trust Pyramid — from `AGENTS.md` prose into types, ESLint rules, and PostgreSQL constraints.
-
-### Segment 3 (`12:00–20:00`) — Verification Harness, Feature Maps & Reusable Skills (Pillar 02)
-- **Slides:** `#/boot-lab`, `#/try-the-app`
-- **Files to flash briefly (2 min):** `skills/verify-procurement/SKILL.md` and `skills/verify-procurement/features/README.md` (8 feature maps).
-- **Live Terminal Commands (2 min):**
-
-```bash
-bun run lab:doctor
-bun run ph42:reproduce
-```
-
-- **Expected Failure Output on `workshop/starter`:**
-  - Exit code **`1`**
-  - `httpStatuses: [200, 200]`
-  - `after.committedBudgetMinor: 1400000`, `after.availableBudgetMinor: -400000`
-  - `violatedInvariants: ["INV-01", "INV-02"]`
-- **Browser Proof (1 min):** Refresh `http://127.0.0.1:3000` -> point directly at `CC-ENG-01` showing **`$14,000.00`** committed and **`-$4,000.00 (OVERSPENT)`** in red!
-- **Time check:** Must reach Segment 4 by **20:00**!
-
-### Segment 4 (`20:00–40:00`) — Live GrokBot Investigation, Implementation & Verification Loop (Pillar 03)
-- **Slides:** `#/runtime`, `#/reproduce`, `#/agent-loop`, `#/verify-live`
-- **Initialize Bounded Loop (optional 30s visual):**
+### Verification commands (slides 13–14)
 
 ```bash
-bun engineering/loop-runner.ts init --run-id live-demo --issue PH-42 --max-iterations 3 --max-consecutive-failures 2
-```
-
-- **Exact Prompt to Submit to GrokBot:**
-
-> Investigate PH-42 in this isolated Procurement Hub lab checkout. Read `AGENTS.md`, `doc-specs/03-demo-issue-42.md`, `SPEC.md`, and `skills/verify-procurement/SKILL.md`. Reproduce the concurrent approval overspend with `bun run ph42:reproduce`, state your root-cause hypothesis across PostgreSQL locking, DB constraints, and approval idempotency (`INV-01`–`INV-10`), implement the minimal targeted fix preserving all ESLint boundaries, and verify with `bun run check:static`, `bun run ph42:reproduce`, `bun run test:concurrency`, and `bun run test:security`. Allow at most 2 self-correction attempts; never weaken tests or ESLint rules; leave merge to the human reviewer.
-
-- **What Audience Must Observe (20–38 min):**
-  1. Agent reproduces the `$14,000 > $10,000` failure live.
-  2. Agent diagnoses TOCTOU read-then-check-then-update without `SELECT ... FOR UPDATE`, missing `CHECK (committed_budget_minor <= allocated_budget_minor)`, missing `UNIQUE (tenant_id, request_id)` on `financial_commitments`, and missing `decision_idempotency_keys` + auth-before-replay.
-  3. Agent applies migration `0003` + ACID `decide()` fix.
-  4. Agent (or facilitator) runs:
-
-```bash
-bun run lab:reset && bun run lab:init
 bun run check:static
-bun run ph42:reproduce
+bun run ph42:reproduce --isolated
 bun run test:concurrency
 bun run test:security
 ```
 
-- **Expected Successful Output:**
-  - `ph42:reproduce` exits **`0`**: `httpStatuses: [200, 409]` (`INSUFFICIENT_BUDGET`), `committedBudgetMinor: 700000`, `availableBudgetMinor: 300000`, `commitmentsCount: 1`, `approvedAuditCount: 1`, `violatedInvariants: []`.
-  - `test:concurrency` passes (including 6-way `$3k` burst and concurrent same-key retries).
-  - `test:security` passes (cross-tenant `404`, junior limit `403`, revoked-role replay `403`).
-- **Hard Timebox Guard (`35:00`):** If live GrokBot generation stalls or exceeds 15 minutes, transparently switch to recovery checkpoint `checkpoint-03-implementation` or `checkpoint-04-runtime-verified` and run the verification commands live so the audience still sees real PostgreSQL proof!
+Read the candidate SHA aloud before the first command. Announce each result only after it appears in the terminal.
 
-### Segment 5 (`40:00–48:00`) — Independent Quality Gates, Evidence & PR Governance (Pillar 04)
-- **Slides:** `#/run-harness`, `#/review`
-- **Live Terminal / Browser:**
-  - Show `artifacts/verification/solution/<run-id>/summary.md` (emphasize exact Git SHA, `worktreeDirty: false`, 14 checks, before/after DB snapshots, Playwright screenshots retained after cleanup).
-  - Show `.github/workflows/workshop-verification.yml` (6 split least-privilege jobs + `governance-guard` flagging edits to protected criteria/tests/ESLint).
-  - Show `.github/pull_request_template.md` (11 sections + Human Approval Checklist).
-  - Explicitly distinguish committed workflows from administrative GitHub Branch Rulesets (`docs/governance/ENTERPRISE-GOVERNANCE.md`).
+---
 
-### Segment 6 (`48:00–53:00`) — Prepared Formal Verification Demonstration (5 Minutes)
-- **Slides:** `#/formal-verification`
-- **Live Terminal Command (runs in ~4 seconds with cached Docker image & JAR):**
+## 3. Evidence Windows
 
-```bash
-bun run verify:formal --run-id live-tlc
+Open these sanitized summaries from the authoring checkout before sharing. Name the label and the SHA each time you show one.
+
+| Label | File under `artifacts/` | What to point at |
+| --- | --- | --- |
+| Historical | `verification/starter/phase04-starter-proof/summary.md` | Starter `5377971`, two successful approvals and two commitments. |
+| Prepared | `verification/solution/phase06-solution-verified/summary.md` | Reference `6ba0bed`, PH-42 database snapshot, security regressions and cleanup. |
+| Exercise | `verification/solution/ux-vs-00b-67d5f4e/summary.md` | A real passing security check on `67d5f4e`, paired with `6ba0bed` only for the vote. |
+| Prepared | `formal/phase06-tlc-verified/summary.md` | `6ba0bed`, both configurations, bounds and the seven-state counterexample. |
+
+---
+
+## 4. Run One Bounded Check (slide 13)
+
+In the demo checkout, choose a fresh run ID each time.
+
+```powershell
+$stageRun = 'stage-ph42-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
+bun engineering/loop-runner.ts init --issue PH-42 --run-id $stageRun --max-iterations 3 --max-consecutive-failures 2
+bun run loop:run --run-id $stageRun --stage architecture --hypothesis "The candidate preserves module boundaries" --cmd "bun run verify:architecture"
+bun run loop:status --run-id $stageRun
 ```
 
-- **Show `artifacts/formal/live-tlc/summary.md`:**
-  1. `defective-read-commit.cfg`: exit **`12`**, 7-step counterexample (`StartApproval -> StartApproval -> ReadBudgetUnserialized -> ReadBudgetUnserialized -> CommitUnserialized -> CommitUnserialized`) violating `BudgetNotExceeded`.
-  2. `locked-atomic.cfg`: exit **`0`**, `473` generated / `225` distinct states, `0` left on queue, all 6 invariants verified including `LoseResponseAndRetry`.
-- **Honest Framing:** Explicitly state that `fast-check` is NOT formal verification, and bounded TLA+ checks the model — not the full TypeScript runtime.
-
-### Segment 7 (`53:00–60:00`) — Reusable Enterprise Starter Kit & Q&A
-- **Slides:** `#/takeaways`, `#/questions`
-- Point attendees to `starter-kit/` (12 reusable templates + `BROWNFIELD-ADOPTION-GUIDE.md`) and `docs/workshop/PARTICIPANT-GUIDE.md`.
-- Facilitate Q&A on incremental enterprise adoption.
+Read `artifacts/loop/<run-id>/handoff.md`. Each recorded command uses one iteration. The runner also checks elapsed time, consecutive failures, protected paths and repeated failing fingerprints.
 
 ---
 
-## 3. Recovery Checkpoints (Instant Live Safety Net)
+## 5. Recovery Checkpoints (facilitator-only)
 
-| Tag | State | When to Use |
+The `checkpoint-*` refs are facilitator recovery material. They are not shared with participants and are not guaranteed to exist in a participant bundle.
+
+| Tag | State | When to use |
 | --- | --- | --- |
-| `checkpoint-00-starter` | Clean runnable `workshop/starter` with PH-42 defect | Reset if demo DB or working tree gets messy before Segment 3 |
-| `checkpoint-01-reproduced` | Starter + recorded PH-42 reproduction context | Jump straight to investigation if reproduction command stalls |
-| `checkpoint-02-harness-ready` | Verified harness, 8 feature maps, loop runner | Jump to live implementation segment |
-| `checkpoint-03-implementation` | Complete ACID reference fix + migration `0003` applied | Jump straight to runtime/concurrency verification if GrokBot times out at 35:00 |
-| `checkpoint-04-runtime-verified` | Solution + full test suites + formal TLC verified | Jump straight to Pillar 04 evidence & PR governance |
-| `checkpoint-05-pr-ready` | Complete `workshop/solution` + CI/PR governance + guides | Final showcase & Q&A |
+| `checkpoint-00-starter` | Clean runnable `workshop/starter` with the PH-42 defect | Demo checkout gets messy before slide 9 |
+| `checkpoint-01-reproduced` | Starter + recorded reproduction context | Reproduction command stalls |
+| `checkpoint-02-harness-ready` | Verified harness, feature maps, loop runner | Jump to the patch segment |
+| `checkpoint-03-implementation` | Reference fix + migration `0003` | 11:35 timebox with the live patch pending |
+| `checkpoint-04-runtime-verified` | Reference + suites + formal check | Jump to the evidence packet |
+| `checkpoint-05-pr-ready` | Reference + CI/PR governance | Final showcase and Q&A |
+
+Historical checkpoint tags predate the promoted UI; read the SHA aloud and label the result **prepared**.
 
 ---
 
-## 4. Fallback Matrix & Risk Mitigation
+## 6. Fallback Matrix
 
-| Risk | Signal | Immediate Action |
+| Risk | Signal | Immediate action |
 | --- | --- | --- |
-| GrokBot API latency or outage | >3 min wait or auth error | Announce switch to manual/terminal walkthrough; inspect `checkpoint-03-implementation` diff and run all verification scripts live. |
-| Docker Desktop stalls during session | `lab:doctor` exits `2` | Switch to pre-captured rehearsal evidence (`artifacts/verification/solution/<rehearsal-id>/summary.md`), clearly stating original date and commit SHA. |
-| Live session running behind at 45:00 | Less than 15 min remaining | Keep Pillar 04 PR governance + Q&A intact; show pre-verified `artifacts/formal/` summary instead of live TLC execution. |
-| Network outage during `verify:formal` | Cannot download `tla2tools.jar` | Pre-cache `artifacts/.cache/tla2tools-1.7.4.jar` and `eclipse-temurin:21-jre-alpine` before session starts. |
+| Bot creation stalls | More than 90 s for one bot | Unhide that role’s backup, say so aloud, continue. At 11:19 move on regardless. |
+| Grok Bot outage | Auth error or no replies | Read the roles from slide 8, mark bot steps BLOCKED, run every command yourself. |
+| Live patch pending | 11:35 | “The live change is still pending. I’m switching to our verified reference and reading its commit now.” |
+| Docker or database stalls | `lab:doctor` exits `2` | Mark the live check BLOCKED and open the matching prepared summary, naming its SHA and date. |
+| Running behind at 11:45 | Less than 15 min left | Keep the PR vote and Q&A. Cut slide 17 and shorten slide 18. |
 
-## 5. Post-Session Cleanup
+---
+
+## 7. Post-Session Cleanup and Sharing
 
 1. Stop `bun run dev` (`Ctrl+C`) and run `bun run lab:down`.
 2. Verify no private notes, `.env`, or raw traces were committed.
-3. Share only approved participant-safe refs (`workshop/starter`, `workshop/guided`, `workshop/solution`, `PARTICIPANT-GUIDE.md`, and `starter-kit/`).
+3. Share only participant-safe material: the approved `starter.bundle` and `guided.bundle` with their matching `manifest.json`, `PARTICIPANT-GUIDE.md`, and `starter-kit/`.
+4. The reference edition (`workshop/solution`) is **not** shareable by default. It may be supplied only after the exercise, as a separate bundle, with explicit organizer authorization. `checkpoint-*` refs, this guide, the presenter notes and the bot profiles stay facilitator-only.

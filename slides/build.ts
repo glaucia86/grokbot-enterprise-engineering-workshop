@@ -2,16 +2,13 @@ import { copyFile, mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { root } from "../engineering/runtime";
 
-const presenter = process.argv.includes("--presenter");
-const edition = presenter ? "slides-presenter" : "slides";
-const output = join(root, "artifacts", edition);
+const output = join(root, "artifacts", "slides");
 const reveal = "node_modules/reveal.js";
 const assets = {
   "deck.css": "slides/deck.css",
   "reset.css": reveal + "/dist/reset.css",
   "reveal.css": reveal + "/dist/reveal.css",
   "reveal-license.txt": reveal + "/LICENSE",
-  "assets/procurement-hub.webp": "docs/media/procurement-hub.webp",
   "assets/procurement-hub-detail.webp": "docs/media/procurement-hub-detail.webp",
   "assets/glaucia-lemos.jpg": "docs/media/glaucia-lemos.jpg",
   "assets/architecture.svg": "slides/assets/architecture.svg",
@@ -21,6 +18,14 @@ const assets = {
   "assets/bloub-cycle-still.webp": "slides/assets/bloub-cycle-still.webp",
   "assets/bloub-license.txt": "slides/assets/bloub-license.txt",
   "assets/credits.txt": "slides/assets/credits.txt",
+  "assets/fonts/ibm-plex-license.txt": "node_modules/@fontsource/ibm-plex-sans/LICENSE",
+  ...Object.fromEntries([
+    ...["400", "500", "600", "700"].map((weight) => ["ibm-plex-sans", weight]),
+    ...["400", "600"].map((weight) => ["ibm-plex-mono", weight]),
+  ].map(([family, weight]) => {
+    const file = `${family}-latin-${weight}-normal.woff2`;
+    return ["assets/fonts/" + file, `node_modules/@fontsource/${family}/files/${file}`];
+  })),
 };
 
 const avatars = new Map(Object.entries({
@@ -57,38 +62,40 @@ async function renderAvatars(html: string) {
 async function renderDeck() {
   const source = await renderAvatars(await Bun.file(join(root, "slides/index.html")).text());
   const marker = /<!-- speaker:([\w-]+) -->/g;
-  if (!presenter) return source.replace(marker, "");
 
   const guide = await Bun.file(join(root, "slides/presenter-guide.md")).text();
   const sections = guide.split(/^<!-- slide:([\w-]+) -->\r?$/m);
-  const notes = new Map<string, string>();
+  const notes = new Map<string, { html: string; seconds: number }>();
+  const timing = /^### (\d\d):(\d\d)–(\d\d):(\d\d) BRT · (\d+) min · slide \d+\/\d+ · block \d+ · [^·]+ · \d+ clicks?\r?$/m;
   for (let index = 1; index < sections.length; index += 2) {
     const id = sections[index];
-    const [heading, english, portuguese, cue] = sections[index + 1].split(/^\*\*(?:EN|PT-BR|Palco)\*\*\r?$/m);
-    if (!heading.trim() || !english?.trim() || !portuguese?.trim() || !cue?.trim() || notes.has(id)) {
-      throw new Error("Invalid bilingual notes for " + id);
-    }
-    notes.set(id, [
-      '<aside class="notes">',
-      '<div lang="en"><strong>EN</strong>' + Bun.markdown.html(english) + '</div>',
-      '<div lang="pt-BR"><strong>PT-BR</strong>' + Bun.markdown.html(portuguese) + '</div>',
-      '<div lang="pt-BR"><strong>Palco</strong>' + Bun.markdown.html(heading + cue) + '</div>',
-      '</aside>',
-    ].join("\n"));
+    const body = sections[index + 1].trim();
+    const header = timing.exec(body);
+    const minutes = Number(header?.[5]);
+    const span = header ? (Number(header[3]) * 60 + Number(header[4])) - (Number(header[1]) * 60 + Number(header[2])) : NaN;
+    if (notes.has(id) || !header || span !== minutes) throw new Error("Invalid speaker notes header for " + id);
+    const html = Bun.markdown.html(body)
+      .replaceAll("<p><strong>EN</strong>", '<p lang="en"><strong>EN</strong>')
+      .replaceAll("<p><strong>PT-BR</strong>", '<p lang="pt-BR"><strong>PT-BR</strong>');
+    notes.set(id, { html: '<aside class="notes">' + html + "</aside>", seconds: minutes * 60 });
   }
-  const page = source.replace(marker, (_match, id: string) => {
+  const timed = source.replace(/<section id="([\w-]+)"/g, (match, id: string) => {
+    const slide = notes.get(id);
+    return slide ? `${match} data-timing="${slide.seconds}"` : match;
+  });
+  const page = timed.replace(marker, (_match, id: string) => {
     const slideNotes = notes.get(id);
     if (!slideNotes) throw new Error("Missing or repeated notes for " + id);
     notes.delete(id);
-    return slideNotes;
+    return slideNotes.html;
   });
   if (notes.size) throw new Error("Unmatched notes: " + [...notes.keys()].join(", "));
-  return page.replace("<body>", '<body data-presenter>');
+  return page;
 }
 
 await rm(output, { recursive: true, force: true });
 try {
-  await mkdir(join(output, "assets"), { recursive: true });
+  await mkdir(join(output, "assets", "fonts"), { recursive: true });
   const bundle = await Bun.build({
     entrypoints: [join(root, "slides/deck.ts")],
     target: "browser",
@@ -106,4 +113,4 @@ try {
   throw error;
 }
 
-console.log("Built the workshop deck under artifacts/" + edition + "/.");
+console.log("Built the workshop deck under artifacts/slides/.");
