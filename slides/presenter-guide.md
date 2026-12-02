@@ -119,92 +119,92 @@ Selos de evidência no deck: **Historical** (gravado antes, identificado pelo SH
 
 **PT-BR** Pule o cronômetro. Peça que levantem a mão para uma aprovação e prossiga.
 
-<!-- slide:try-the-app -->
+<!-- slide:incident -->
 ### 11:05–11:06 BRT · 1 min · slide 4/20 · block 0 · Open · 0 clicks
 
-**Read a purchase record**
+**The turning point: the system said yes twice**
 
 #### Hands-on · Passo a passo
 
-**EN** Point to the Prepared label, then to the commitment and the two balances in the capture.
+**EN** Let the capture sit for five seconds before you speak. Point to the red banner, then to the two Approved badges, then to −$4,000 in the ledger.
 
-**PT-BR** Aponte o selo Prepared e depois o compromisso e os dois saldos na captura.
+**PT-BR** Deixe a captura na tela por cinco segundos antes de falar. Aponte o aviso vermelho, depois os dois selos Approved e por fim −US$ 4 mil no livro.
 
-**EN** ✅ The approved tooling request has one $7,000 commitment. Engineering shows $3,000 left. Operations contributes $25,000 to the tenant total.
+**EN** ✅ The room connects its vote to a real outcome: two approvals, $14,000 committed, Engineering $4,000 over.
 
-**PT-BR** ✅ A compra tem um compromisso de US$ 7 mil. Restam US$ 3 mil na Engenharia. Operações contribui com US$ 25 mil para o total da empresa.
+**PT-BR** ✅ A turma liga o voto a um resultado real: duas aprovações, US$ 14 mil comprometidos, Engenharia US$ 4 mil acima.
 
-**EN** ⚠️ Do not switch to the live app here; the live workspace appears in the demo.
+**EN** ⚠️ This is a prepared capture from the starter rehearsal. Say so; the live failure comes on slide 9.
 
-**PT-BR** ⚠️ Não troque para o app ao vivo aqui; o workspace ao vivo aparece na demo.
+**PT-BR** ⚠️ É uma captura preparada do ensaio do starter. Diga isso; a falha ao vivo vem no slide 9.
 
 #### Say it · Fale (leia em voz alta)
 
-**On the record · No registro**
+**The reveal · A revelação**
 
-**EN** This is a prepared capture from our reference workspace, after a successful decision. You can see who requested it, who approved it, and the amount the company committed to spend. Notice the two balances. Engineering has three thousand left. Northstar has twenty-eight thousand across its two centers. The second purchase belongs to Engineering. It can’t borrow the Operations budget just because the dashboard adds the two together.
+**EN** Most of you said one. Here is what the system actually did. This is a prepared capture from our rehearsal of the starter: Monday morning, Finance opens the approval workspace and finds Engineering four thousand dollars over its allocation. Both buyers were told yes. Nobody approved that four thousand dollars, and yet it was committed. The rest of this hour is about one question: what evidence would make you trust the fix?
 
-**PT-BR** Esta é uma captura preparada do workspace de referência, depois de uma decisão bem-sucedida. Vemos quem pediu, quem aprovou e o valor que a empresa se comprometeu a gastar. Observem os dois saldos. Sobram três mil na Engenharia. A Northstar tem vinte e oito mil somando os dois centros. A segunda compra pertence à Engenharia. Ela não pode usar o orçamento de Operações só porque o painel soma os dois.
+**PT-BR** A maioria de vocês disse uma. Eis o que o sistema realmente fez. Esta é uma captura preparada do ensaio do starter: segunda de manhã, o Financeiro abre o workspace de aprovações e encontra a Engenharia quatro mil dólares acima do orçamento. As duas pessoas ouviram sim. Ninguém aprovou esses quatro mil dólares, e mesmo assim eles foram comprometidos. O resto desta hora gira em torno de uma pergunta: que evidência faria vocês confiarem na correção?
 
 #### ✂️ If you are late · Se atrasar
 
-**EN** Read the two balances and advance.
+**EN** Read only the last two sentences and advance.
 
-**PT-BR** Leia os dois saldos e avance.
+**PT-BR** Leia apenas as duas últimas frases e avance.
 
 <!-- slide:trust-pyramid -->
 ### 11:06–11:08 BRT · 2 min · slide 5/20 · block 1 · Frame · 5 clicks
 
-**Choose the right evidence**
+**Every check was green**
 
 #### Hands-on · Passo a passo
 
-**EN** Advance the five layers with five right-arrow presses. Pause after runtime.
+**EN** Press the right arrow five times. The layers build from the base up. Pause on the third (runtime), which is highlighted.
 
-**PT-BR** Revele as cinco camadas com cinco toques na seta direita. Pause em runtime.
+**PT-BR** Aperte a seta direita cinco vezes. As camadas sobem a partir da base. Pause na terceira (runtime), que está destacada.
 
-**EN** ✅ Each press reveals one named layer. All five are visible after the fifth press.
+**EN** ✅ All five layers are visible after the fifth press, with runtime verification in the accent color.
 
-**PT-BR** ✅ Cada toque mostra uma camada. Ao final do quinto, as cinco estão visíveis.
+**PT-BR** ✅ As cinco camadas ficam visíveis depois do quinto toque, com a verificação em runtime destacada.
 
-**EN** ⚠️ If you advance a slide too far, return to `#/trust-pyramid/4` for the complete view.
+**EN** ⚠️ If you advance too far, return to `#/trust-pyramid/4`.
 
-**PT-BR** ⚠️ Se avançar um slide a mais, volte para `#/trust-pyramid/4` para ver a pirâmide completa.
+**PT-BR** ⚠️ Se avançar demais, volte para `#/trust-pyramid/4`.
 
 #### Say it · Fale (leia em voz alta)
 
 **Clicks 1–2 · Cliques 1–2**
 
-**EN** First, give the agent a codebase that tells it where the rule lives. Next, make the rule executable. A unit test can tell us that ten minus seven is three. An import check can tell us that the UI stayed out of the database layer. Both can pass while two real transactions spend the same money.
+**EN** How did this ship? Every check was green. The base is the codebase: types, modules, money in integer cents. Then deterministic checks: lint rules, database constraints, unit tests. A unit test can prove that ten minus seven is three. It cannot prove what happens when two people press approve at the same moment.
 
-**PT-BR** Primeiro, dê ao agente um repositório que mostre onde a regra mora. Depois, torne a regra executável. Um teste unitário pode mostrar que dez menos sete dá três. Uma checagem de imports pode mostrar que a interface respeitou a camada de banco. Os dois podem passar enquanto duas transações reais gastam o mesmo dinheiro.
+**PT-BR** Como isso chegou à produção? Todas as checagens estavam verdes. A base é o código: tipos, módulos, dinheiro em centavos inteiros. Depois vêm as checagens determinísticas: regras de lint, restrições no banco, testes unitários. Um teste unitário prova que dez menos sete dá três. Ele não prova o que acontece quando duas pessoas aprovam no mesmo instante.
 
 **Clicks 3–5 · Cliques 3–5**
 
-**EN** At runtime we can send both decisions and count what was written. A formal model lets us explore other orders in which those steps could happen. Finally, a human has to decide whether those checks cover this change. Keep asking one question as we climb: what observation could prove our claim wrong?
+**EN** That is the job of runtime verification: real requests against a real database, then count what was written. Above it, a formal model explores orderings we didn’t think to test. And at the top, a human decides whether all of that covers this change. As we climb, keep one question in mind: what observation could prove our claim wrong?
 
-**PT-BR** Em runtime, podemos enviar as duas decisões e contar as gravações. Um modelo formal nos permite explorar outras ordens em que os passos podem acontecer. Por fim, alguém precisa decidir se as verificações cobrem a mudança. Em cada camada, perguntem: que observação poderia mostrar que nossa afirmação está errada?
+**PT-BR** Esse é o papel da verificação em runtime: requisições reais contra um banco real, contando o que foi gravado. Acima dela, um modelo formal explora ordens que não pensamos em testar. E no topo, uma pessoa decide se tudo isso cobre a mudança. Enquanto subimos, guardem uma pergunta: que observação poderia mostrar que nossa afirmação está errada?
 
 #### ✂️ If you are late · Se atrasar
 
-**EN** Reveal all five and explain only the difference between a unit test and a persisted observation.
+**EN** Reveal all five and explain only why a unit test missed the race.
 
-**PT-BR** Revele as cinco e explique apenas a diferença entre um teste unitário e a observação persistida.
+**PT-BR** Revele as cinco e explique apenas por que o teste unitário não pegou a corrida.
 
 <!-- slide:procurement-hub -->
 ### 11:08–11:09 BRT · 1 min · slide 6/20 · block 1 · Frame · 0 clicks
 
-**Write Lead's acceptance contract**
+**The rule the code broke**
 
 #### Hands-on · Passo a passo
 
-**EN** Point to the equation and the two invariant IDs.
+**EN** Point to the equation, then to the 409 loop on PENDING in the state diagram.
 
-**PT-BR** Aponte a equação e os dois IDs de invariantes.
+**PT-BR** Aponte a equação e depois o laço 409 em PENDING no diagrama de estados.
 
-**EN** ✅ The reviewer can name the center, the committed sum and the available amount.
+**EN** ✅ The room can name the expected outcome: one approval, one 409, the other request still pending.
 
-**PT-BR** ✅ A pessoa revisora consegue identificar o centro, a soma dos compromissos e o disponível.
+**PT-BR** ✅ A turma consegue dizer o resultado esperado: uma aprovação, um 409 e o outro pedido ainda pendente.
 
 **EN** ⚠️ Keep this slide on the contract. The mechanism of the failure belongs after the room hypothesis.
 
@@ -214,15 +214,15 @@ Selos de evidência no deck: **Historical** (gravado antes, identificado pelo SH
 
 **Lead’s brief · Missão do Lead**
 
-**EN** In a few minutes, PH Lead will receive this testable contract. There’s a spending limit for each cost center. The amount committed on that row must match the sum of its commitment records. Subtract it from the allocation and the result must never be negative. Those are our first two invariants. Engineer gets a precise target, and Quality gets two numbers to compare.
+**EN** In a few minutes PH Lead will receive this contract. Available is allocated minus committed, and it never goes below zero [INV-01, INV-02]. A decision can approve or reject a pending request. But a refused approval is not a rejection: when there isn’t enough budget, the API answers 409 and the request simply stays pending. That gives Engineer a precise target and Quality numbers to compare.
 
-**PT-BR** Em poucos minutos, o PH Lead vai receber este contrato testável. Cada centro tem um limite. O valor comprometido na linha do centro deve bater com a soma dos registros de compromisso. Ao subtraí-lo do orçamento, o resultado nunca pode ficar negativo. São as duas primeiras invariantes. Engineer recebe um alvo preciso, e Quality recebe dois valores para comparar.
+**PT-BR** Em poucos minutos o PH Lead vai receber este contrato. Disponível é alocado menos comprometido, e nunca fica abaixo de zero [INV-01, INV-02]. Uma decisão pode aprovar ou rejeitar um pedido pendente. Mas uma aprovação recusada não é uma rejeição: sem orçamento, a API responde 409 e o pedido continua pendente. Isso dá ao Engineer um alvo preciso e ao Quality números para comparar.
 
 #### ✂️ If you are late · Se atrasar
 
-**EN** Read the equation and advance.
+**EN** Read the equation and the 409 rule, then advance.
 
-**PT-BR** Leia a equação e avance.
+**PT-BR** Leia a equação e a regra do 409 e avance.
 
 <!-- slide:boundaries -->
 ### 11:09–11:11 BRT · 2 min · slide 7/20 · block 1 · Frame · 1 click
@@ -399,13 +399,13 @@ Selos de evidência no deck: **Historical** (gravado antes, identificado pelo SH
 
 #### Hands-on · Passo a passo
 
-**EN** Advance one row per right arrow. Trace A on the left, then B on the right. On the commit row, point to the meter crossing the allocation line.
+**EN** Press the right arrow three times: the reads, the posts, then the responses and the result box. Trace A on the left and B on the right.
 
-**PT-BR** Revele uma linha por seta direita. Aponte A à esquerda e depois B à direita. Na linha de commit, aponte o medidor passando da linha de alocação.
+**PT-BR** Aperte a seta direita três vezes: as leituras, os lançamentos e depois as respostas com o resultado. Aponte A à esquerda e B à direita.
 
-**EN** ✅ Both transactions read $10,000, both post $7,000, both return 200, and the meter ends at −$4,000.
+**EN** ✅ Both transactions read $10,000, both post $7,000, both return 200, and the result box shows −$4,000.
 
-**PT-BR** ✅ As duas transações leem US$ 10 mil, as duas lançam US$ 7 mil, as duas retornam 200 e o medidor termina em −US$ 4 mil.
+**PT-BR** ✅ As duas transações leem US$ 10 mil, as duas lançam US$ 7 mil, as duas retornam 200 e o resultado mostra −US$ 4 mil.
 
 **EN** ⚠️ If fragments get out of sync, open `#/race/2` and narrate from the top.
 
@@ -415,15 +415,15 @@ Selos de evidência no deck: **Historical** (gravado antes, identificado pelo SH
 
 **Clicks 1–3 · Cliques 1–3**
 
-**EN** From here on I’m showing the authorized technical comparison. This is the starter path. Transaction A reads Engineering and sees ten thousand. So does B, because nothing makes it wait. A posts seven thousand. B posts seven thousand on a balance that was already stale. Both return two hundred, and the meter goes four thousand past the allocation. Compare this with your hypotheses: did yours predict two reads before either write?
+**EN** From here on I’m showing the authorized technical comparison. This is the starter path. Transaction A reads the Engineering row: ten thousand. So does B, because nothing makes it wait. A posts seven thousand. B posts seven thousand on a balance that is already out of date. Both return two hundred, and the row ends four thousand over. Compare this with your hypotheses: who predicted two reads before either write?
 
-**PT-BR** A partir daqui, mostro a comparação técnica autorizada. Este é o caminho do starter. A transação A lê a Engenharia e vê dez mil. B também, porque nada a faz esperar. A lança sete mil. B lança sete mil sobre um saldo que já estava desatualizado. As duas retornam duzentos, e o medidor passa quatro mil da alocação. Comparem com as hipóteses de vocês: a sua previa duas leituras antes de qualquer gravação?
+**PT-BR** A partir daqui, mostro a comparação técnica autorizada. Este é o caminho do starter. A transação A lê a linha da Engenharia: dez mil. B também, porque nada a faz esperar. A lança sete mil. B lança sete mil sobre um saldo já desatualizado. As duas retornam duzentos, e a linha termina quatro mil acima. Comparem com as hipóteses: quem previu duas leituras antes de qualquer gravação?
 
 #### ✂️ If you are late · Se atrasar
 
-**EN** Reveal all three rows together and read only the final meter.
+**EN** Reveal all three steps together and read only the result box.
 
-**PT-BR** Revele as três linhas de uma vez e leia apenas o medidor final.
+**PT-BR** Revele os três passos de uma vez e leia apenas o resultado.
 
 <!-- slide:runtime -->
 ### 11:28–11:30 BRT · 2 min · slide 12/20 · block 2 · Live demo · 3 clicks
@@ -432,82 +432,70 @@ Selos de evidência no deck: **Historical** (gravado antes, identificado pelo SH
 
 #### Hands-on · Passo a passo
 
-**EN** Advance from `race`; the title, meter and table morph into the reference trace. Reveal one row per right arrow and pause on the wait.
+**EN** Same layout as the previous slide. Press the right arrow three times and pause on WAIT.
 
-**PT-BR** Avance a partir de `race`; título, medidor e tabela se transformam no traço de referência. Revele uma linha por seta direita e pause na espera.
+**PT-BR** Mesmo layout do slide anterior. Aperte a seta direita três vezes e pause em WAIT.
 
-**EN** ✅ The three steps are lock, commit and decide. The Engineering meter drops from $10,000 to $3,000 on the commit. The competing request stays pending.
+**EN** ✅ A locks and reads, B waits; A posts $7,000, B reads $3,000; A gets 200, B gets 409, and $3,000 stays available.
 
-**PT-BR** ✅ Os três passos são bloquear, confirmar e decidir. O saldo da Engenharia cai de US$ 10 mil para US$ 3 mil na confirmação. O pedido concorrente fica pendente.
+**PT-BR** ✅ A bloqueia e lê, B espera; A lança US$ 7 mil, B lê US$ 3 mil; A recebe 200, B recebe 409 e US$ 3 mil continuam disponíveis.
 
-**EN** ⚠️ If fragments get out of sync, open `#/runtime/2` to show the final trace and narrate from the top.
+**EN** ⚠️ If fragments get out of sync, open `#/runtime/2` and narrate from the top.
 
-**PT-BR** ⚠️ Se os fragmentos saírem de sincronia, abra `#/runtime/2` para mostrar o diagrama completo e narre de cima para baixo.
+**PT-BR** ⚠️ Se os fragmentos saírem de sincronia, abra `#/runtime/2` e narre de cima para baixo.
 
 #### Say it · Fale (leia em voz alta)
 
 **Clicks 1–3 · Cliques 1–3**
 
-**EN** Here is the reference design for the same two requests. Transaction A reaches the Engineering row first and takes the lock. B has to wait at that same row; a lock on purchase A alone would leave B free to read the old balance. A posts seven thousand and releases the lock. B now reads three thousand. The second request asks for seven thousand, gets a budget conflict, and stays pending. Nobody rejected that purchase. The system refused this attempt to approve it.
+**EN** Here is the reference design for the same two requests. A reaches the Engineering row first and locks it while it reads. B has to wait at that same row; locking purchase A alone would leave B free to read the old balance. A posts seven thousand and its transaction ends. Only then does B read, and it sees three thousand. B gets a budget conflict and stays pending. Nobody rejected that purchase. The system refused this attempt to approve it.
 
-**PT-BR** Este é o design de referência para os mesmos dois pedidos. A transação A chega primeiro à linha da Engenharia e obtém o bloqueio. B precisa esperar nessa mesma linha; um bloqueio apenas no pedido A deixaria B livre para ler o saldo antigo. A lança sete mil e libera o bloqueio. B agora lê três mil. O segundo pedido solicita sete mil, recebe um conflito de orçamento e continua pendente. Ninguém rejeitou a compra. O sistema recusou esta tentativa de aprová-la.
+**PT-BR** Este é o design de referência para os mesmos dois pedidos. A chega primeiro à linha da Engenharia e a bloqueia enquanto lê. B precisa esperar nessa mesma linha; bloquear só o pedido A deixaria B livre para ler o saldo antigo. A lança sete mil e sua transação termina. Só então B lê, e vê três mil. B recebe um conflito de orçamento e continua pendente. Ninguém rejeitou a compra. O sistema recusou esta tentativa de aprová-la.
 
 #### ✂️ If you are late · Se atrasar
 
-**EN** Reveal the three rows and keep only the wait and the final PENDING state.
+**EN** Reveal all three steps and keep only the WAIT and the 409.
 
-**PT-BR** Revele as três linhas e preserve apenas a espera e o estado PENDING final.
+**PT-BR** Revele os três passos e preserve apenas o WAIT e o 409.
 
 <!-- slide:agent-loop -->
 ### 11:30–11:35 BRT · 5 min · slide 13/20 · block 2 · Live demo · 1 click
 
-**Review the patch and budget one check**
+**The smallest change that holds**
 
 #### Hands-on · Passo a passo
 
-**EN** Switch to PH Engineer’s chat and read its hypothesis and proposed change. Apply it on `fix/ph42-live`, commit it, and read the candidate SHA aloud. Open `src/modules/procurement/infrastructure/postgres-requests.ts` and compare with the slide. Click once for atomic writes. Run the bounded-loop commands from the facilitator guide with a fresh run ID and show `handoff.md`.
+**EN** Switch to PH Engineer’s chat and read its hypothesis and diff aloud. In the demo terminal apply it (prompt P10 if it is late at 11:32), or at 11:35 run `git apply C:\Labs\ph42-stage\prepared\ph42-minimal.patch`. Commit with `git commit -am "Serialize approvals on the cost center row"` and read `git rev-parse --short HEAD` aloud. Click once. Run the bounded-loop commands from the runbook.
 
-**PT-BR** Troque para o chat do PH Engineer e leia a hipótese e a mudança proposta. Aplique em `fix/ph42-live`, faça o commit e leia o SHA do candidato em voz alta. Abra `src/modules/procurement/infrastructure/postgres-requests.ts` e compare com o slide. Clique uma vez para as gravações atômicas. Execute os comandos do loop limitado do guia da facilitadora com um run ID novo e mostre `handoff.md`.
+**PT-BR** Troque para o chat do PH Engineer e leia em voz alta a hipótese e o diff. No terminal da demo, aplique a mudança (prompt P10 se atrasar às 11:32) ou, às 11:35, execute `git apply C:\Labs\ph42-stage\prepared\ph42-minimal.patch`. Faça o commit com `git commit -am "Serialize approvals on the cost center row"` e leia `git rev-parse --short HEAD`. Clique uma vez. Execute os comandos do loop do runbook.
 
-**EN** ✅ The candidate is committed with a clean worktree. The loop records hypothesis, command and result for one iteration.
+**EN** ✅ One file changed, one commit, a clean `git status`. The loop records one passing architecture iteration (about 8 s).
 
-**PT-BR** ✅ O candidato está commitado com a árvore limpa. O loop registra hipótese, comando e resultado de uma iteração.
+**PT-BR** ✅ Um arquivo alterado, um commit e `git status` limpo. O loop registra uma iteração de arquitetura que passa (cerca de 8 s).
 
-**EN** ⚠️ At 11:35, if the live patch is still pending, record its status, switch to the verified reference checkout and read its SHA. Never describe the reference patch as a live bot result.
+**EN** ⚠️ If you used the prepared patch, say “I’m applying our prepared patch; it is not the bot’s output.” Never present it as a live bot result.
 
-**PT-BR** ⚠️ Às 11:35, se a mudança ao vivo ainda estiver pendente, registre o estado, troque para o checkout de referência verificado e leia o SHA. Nunca descreva o patch de referência como resultado ao vivo do bot.
+**PT-BR** ⚠️ Se usou o patch preparado, diga “I’m applying our prepared patch; it is not the bot’s output.” Nunca o apresente como resultado ao vivo do bot.
 
 #### Say it · Fale (leia em voz alta)
 
 **Engineer’s proposal · A proposta do Engineer**
 
-**EN** Here’s what PH Engineer proposed, and the hypothesis behind it. I’m applying it on my working branch and committing it. Please read the commit identifier with me. Every result from here belongs to that revision.
+**EN** Here’s what PH Engineer proposed, and the hypothesis behind it. The smallest change that holds is one line: read the cost center for update, inside the same transaction that writes the money. I’m applying it on my branch and committing it. Please read the commit with me. Every result from here belongs to that commit.
 
-**PT-BR** Aqui está o que o PH Engineer propôs e a hipótese por trás. Estou aplicando na minha branch de trabalho e fazendo o commit. Leiam comigo o identificador do commit. Cada resultado daqui em diante pertence àquela revisão.
-
-**Point to the query · Aponte a consulta**
-
-**EN** This is the read the reference adapter performs. The first condition selects the tenant. The second selects the center charged by this request. The last line asks PostgreSQL for a row lock. The approval path takes the center before it takes the request, and every competing approval follows that order.
-
-**PT-BR** Esta é a leitura que o adaptador de referência faz. A primeira condição seleciona o tenant. A segunda seleciona o centro que recebe a despesa. A última linha pede ao PostgreSQL um bloqueio de linha. A aprovação bloqueia o centro antes do pedido, e cada aprovação concorrente segue essa ordem.
+**PT-BR** Aqui está o que o PH Engineer propôs e a hipótese por trás. A menor mudança que se sustenta é uma linha: ler o centro de custo para atualização, dentro da mesma transação que grava o dinheiro. Estou aplicando na minha branch e fazendo o commit. Leiam o commit comigo. Cada resultado daqui em diante pertence a ele.
 
 **Click 1 · Clique 1**
 
-**EN** The check reads the locked center. When there is enough money, one transaction updates the budget, creates the commitment, updates the request and appends the audit event. If the audit insert failed, every financial write would roll back. Otherwise someone could spend money without the record that explains who approved it.
+**EN** Now the competing approval waits for the row and then reads the three thousand the first one left. Before I believe that, I record one narrow prediction in the loop runner: this change still respects the module boundaries. The runner logs the hypothesis, the command and the result, and it refuses to repeat a failing check without a new hypothesis. Boundaries are one question. Money is another. That’s Quality’s job next.
 
-**PT-BR** A checagem lê o centro bloqueado. Quando há saldo, uma única transação atualiza o orçamento, cria o compromisso, atualiza o pedido e acrescenta o evento de auditoria. Se a gravação da auditoria falhasse, todas as gravações financeiras seriam revertidas. Sem isso, alguém poderia gastar sem o registro de quem aprovou.
-
-**In the terminal · No terminal**
-
-**EN** I’ll record one narrow prediction: this patch still respects the module boundaries. The runner logs the hypothesis, the command and the result, and it refuses to repeat the same failing check without a new hypothesis. A passing architecture check leaves our concurrency question open. That’s Quality’s job next.
-
-**PT-BR** Vou registrar uma previsão delimitada: a mudança ainda respeita as fronteiras dos módulos. O runner registra hipótese, comando e resultado, e se recusa a repetir a mesma checagem que falhou sem uma nova hipótese. Mesmo que a arquitetura passe, a questão da concorrência continua aberta. Esse é o próximo trabalho do Quality.
+**PT-BR** Agora a aprovação concorrente espera pela linha e depois lê os três mil que a primeira deixou. Antes de acreditar nisso, registro uma previsão delimitada no loop: esta mudança ainda respeita as fronteiras dos módulos. O runner registra hipótese, comando e resultado, e se recusa a repetir uma checagem que falhou sem uma nova hipótese. Fronteiras são uma pergunta. Dinheiro é outra. Esse é o próximo trabalho do Quality.
 
 #### ✂️ If you are late · Se atrasar
 
-**EN** At 11:35 say “The live change is still pending. I’m switching to our verified reference and reading its commit now.”
+**EN** At 11:35 say “The live change is still pending. I’m applying our prepared patch and reading its commit now.”
 
-**PT-BR** Às 11:35, se necessário, diga “The live change is still pending. I’m switching to our verified reference and reading its commit now.”
+**PT-BR** Às 11:35, se necessário, diga “The live change is still pending. I’m applying our prepared patch and reading its commit now.”
 
 <!-- slide:verify-live -->
 ### 11:35–11:42 BRT · 7 min · slide 14/20 · block 2 · Live demo · 3 clicks
@@ -516,88 +504,88 @@ Selos de evidência no deck: **Historical** (gravado antes, identificado pelo SH
 
 #### Hands-on · Passo a passo
 
-**EN** Read the candidate SHA. In the lab terminal for that checkout, run `bun run ph42:reproduce --isolated`. Leave the report visible for 30 seconds. Follow `httpStatuses`, `responses` and `after`. Return for clicks 1 and 2. For click 3, run `bun run test:security` on the same SHA and point to the role-revocation test in `tests/security/isolation-and-auth.test.ts`. Paste sanitized results to PH Quality and PH Security.
+**EN** Read the candidate commit. Run `bun run ph42:reproduce --isolated` (about 2 s) and leave the JSON up for 30 seconds. Click 1 and 2 while you read the 200 and the 409. For click 3 run `bun --bun vitest run tests/security -t "role revocation"`. If time allows, run `bun run test:security` and read the result honestly. Paste sanitized results to PH Quality and PH Security (P11, P12).
 
-**PT-BR** Leia o SHA do candidato. No terminal do lab daquele checkout, execute `bun run ph42:reproduce --isolated`. Deixe o relatório visível por 30 segundos. Siga `httpStatuses`, `responses` e `after`. Volte para os cliques 1 e 2. Para o clique 3, execute `bun run test:security` no mesmo SHA e aponte o teste de revogação em `tests/security/isolation-and-auth.test.ts`. Cole os resultados sanitizados para PH Quality e PH Security.
+**PT-BR** Leia o commit do candidato. Execute `bun run ph42:reproduce --isolated` (cerca de 2 s) e deixe o JSON na tela por 30 segundos. Clique 1 e 2 enquanto lê o 200 e o 409. No clique 3, execute `bun --bun vitest run tests/security -t "role revocation"`. Se houver tempo, execute `bun run test:security` e leia o resultado com honestidade. Cole os resultados sanitizados para PH Quality e PH Security (P11, P12).
 
-**EN** ✅ Live: 200 and 409, INSUFFICIENT_BUDGET, `committedBudgetMinor=700000`, `availableBudgetMinor=300000`, and `commitmentsCount=approvedRequestCount=approvedAuditCount=1`. Security passes on the same SHA.
+**EN** ✅ Rehearsed: exit 0, `[200, 409]`, INSUFFICIENT_BUDGET, 700000 committed, 300000 available, one commitment, one approval event. Revocation test passes. The full security suite still fails one key-reuse test (INV-04).
 
-**PT-BR** ✅ Ao vivo: 200 e 409, INSUFFICIENT_BUDGET, `committedBudgetMinor=700000`, `availableBudgetMinor=300000` e `commitmentsCount=approvedRequestCount=approvedAuditCount=1`. Security passa no mesmo SHA.
+**PT-BR** ✅ No ensaio: saída 0, `[200, 409]`, INSUFFICIENT_BUDGET, 700000 comprometidos, 300000 disponíveis, um compromisso, um evento de aprovação. O teste de revogação passa. A suíte completa de segurança ainda falha um teste de reutilização de chave (INV-04).
 
-**EN** ⚠️ If the API or disposable database is unavailable, mark the live check BLOCKED. Open `phase06-solution-verified/summary.md`, read its SHA and call it prepared evidence. A failing live run stays FAIL and goes back to PH Engineer.
+**EN** ⚠️ If the API or database is unavailable, mark the live check BLOCKED and open the prepared summary, naming its commit. A failing live run stays FAIL and goes back to PH Engineer.
 
-**PT-BR** ⚠️ Se a API ou o banco descartável estiver indisponível, marque a checagem ao vivo como BLOCKED. Abra `phase06-solution-verified/summary.md`, leia o SHA e chame de evidência preparada. Uma execução que falhou continua FAIL e volta para o PH Engineer.
+**PT-BR** ⚠️ Se a API ou o banco estiver indisponível, marque a checagem ao vivo como BLOCKED e abra o resumo preparado, citando o commit. Uma execução que falhou continua FAIL e volta para o PH Engineer.
 
 #### Say it · Fale (leia em voz alta)
 
 **Before the run · Antes de executar**
 
-**EN** Now we exercise the corrected API. The slide shows expected observations: what we should see. I’ll only announce a result after it appears in the terminal. One question for the driver: if two approvals arrive together, what survives in storage? It uses an isolated center, reads PostgreSQL before and after, and cleans up its fixture.
+**EN** Now we exercise the corrected API. The slide shows expected observations: what we should see. I’ll only announce a result after it appears in the terminal. One question for the driver: if two approvals arrive together, what survives in storage?
 
-**PT-BR** Agora exercitamos a API corrigida. O slide mostra observações esperadas: o que devemos ver. Só anuncio um resultado depois que ele aparecer no terminal. Uma pergunta para o driver: se duas aprovações chegarem juntas, o que fica persistido? Ele usa um centro isolado, lê o PostgreSQL antes e depois e limpa os dados do cenário.
+**PT-BR** Agora exercitamos a API corrigida. O slide mostra observações esperadas: o que devemos ver. Só anuncio um resultado depois que ele aparecer no terminal. Uma pergunta para o driver: se duas aprovações chegarem juntas, o que fica persistido?
 
 **Click 1 · Clique 1**
 
-**EN** Find the successful response. Then find the two fields that describe the same money in different ways. The center says seven hundred thousand cents committed. The sum of the commitment records should say seven hundred thousand as well. If the center moved but no commitment was posted, Finance would have a total it could never explain.
+**EN** Approval A: two hundred. Now the receipt. Seven hundred thousand cents committed on the cost center, and the commitment records add up to the same seven hundred thousand. One approval event. If the center moved without a commitment, Finance would have a total it could never explain.
 
-**PT-BR** Encontrem a resposta de sucesso. Depois, procurem os dois campos que descrevem o mesmo dinheiro de formas diferentes. O centro informa setecentos mil centavos comprometidos. A soma dos compromissos também precisa ser setecentos mil. Se o centro mudasse sem um compromisso registrado, o Financeiro teria um total que nunca conseguiria explicar.
+**PT-BR** Aprovação A: duzentos. Agora o registro. Setecentos mil centavos comprometidos no centro, e os compromissos somam os mesmos setecentos mil. Um evento de aprovação. Se o centro mudasse sem um compromisso, o Financeiro teria um total que nunca conseguiria explicar.
 
 **Click 2 · Clique 2**
 
-**EN** Find the competing response. Four oh nine means conflict, and the code says insufficient budget. Three hundred thousand cents remain. There is one approved request, one commitment and one approval event. We count approval events specifically, because a request already has a creation event even when this attempt changes nothing.
+**EN** Approval B: four oh nine, insufficient budget. Three hundred thousand cents remain, there is no second commitment, and B stays pending. That is exactly the contract PH Lead wrote twenty minutes ago.
 
-**PT-BR** Encontrem a resposta concorrente. Quatro zero nove significa conflito, e o código diz orçamento insuficiente. Restam trezentos mil centavos. Há um pedido aprovado, um compromisso e um evento de aprovação. Contamos especificamente os eventos de aprovação, porque o pedido já tem um evento de criação mesmo quando esta tentativa não altera nada.
+**PT-BR** Aprovação B: quatro zero nove, orçamento insuficiente. Restam trezentos mil centavos, não há segundo compromisso e B continua pendente. É exatamente o contrato que o PH Lead escreveu há vinte minutos.
 
 **Click 3 · Clique 3**
 
-**EN** Now take the security reviewer’s seat. An approver decides, loses their role, and repeats the request with the same key. Returning the old success would leak an approval to someone without that authority. The server checks current membership before any replay, so the expected answer is four oh three. That test ran on this same revision.
+**EN** Now take the security seat. An approver decides, loses their role, and replays the same key. The server checks current membership before any replay, so the answer is four oh three, on this same commit. And here is the honest part: the full security suite still flags one idempotency case, a key reused with a different payload. That is a finding, not a footnote. It goes back to PH Engineer with this commit attached.
 
-**PT-BR** Agora pensem como Security. Uma pessoa aprova, perde o papel e repete o pedido com a mesma chave. Devolver o sucesso antigo exporia a aprovação a alguém sem essa autorização. O servidor verifica o vínculo atual antes de qualquer repetição, então a resposta esperada é quatro zero três. Esse teste rodou nesta mesma revisão.
+**PT-BR** Agora pensem como Security. Uma pessoa aprova, perde o papel e repete a mesma chave. O servidor verifica o vínculo atual antes de qualquer repetição, então a resposta é quatro zero três, neste mesmo commit. E aqui vem a parte honesta: a suíte completa de segurança ainda aponta um caso de idempotência, uma chave reutilizada com outro conteúdo. Isso é um achado, não uma nota de rodapé. Ele volta para o PH Engineer com este commit anexado.
 
 #### ✂️ If you are late · Se atrasar
 
-**EN** Run only the reproduction, read the three counts, and point to the revocation test without running it. Move to Platform at 11:42.
+**EN** Run only the reproduction, read the three counts, and state the open INV-04 finding without running the suite. Move on at 11:42.
 
-**PT-BR** Execute só a reprodução, leia as três contagens e aponte o teste de revogação sem executá-lo. Passe para Platform às 11:42.
+**PT-BR** Execute só a reprodução, leia as três contagens e cite o achado INV-04 sem rodar a suíte. Siga às 11:42.
 
 <!-- slide:run-harness -->
-### 11:42–11:45 BRT · 3 min · slide 15/20 · block 2 · Live demo · 0 clicks
+### 11:42–11:45 BRT · 3 min · slide 15/20 · block 2 · Live demo · 6 clicks
 
-**Close the demo with an evidence packet**
+**What just happened**
 
 #### Hands-on · Passo a passo
 
-**EN** Open `skills/verify-procurement/features/budget-commitment.md` at User-Facing Behavior. Ask PH Platform for the review packet. Copy `.github/pull_request_template.md` into a local draft and fill in the candidate SHA. Point to the Demo complete marker and switch the shared window back to the deck.
+**EN** Return to the deck. Press the right arrow six times while you name each handoff in the swimlane. Ask PH Platform for the review packet (P13) and copy `.github/pull_request_template.md` into a local draft. End on the Demo complete marker.
 
-**PT-BR** Abra `skills/verify-procurement/features/budget-commitment.md` em User-Facing Behavior. Peça ao PH Platform o pacote de revisão. Copie `.github/pull_request_template.md` para um rascunho local e preencha o SHA do candidato. Aponte o marcador Demo complete e volte a compartilhar o deck.
+**PT-BR** Volte ao deck. Aperte a seta direita seis vezes enquanto nomeia cada repasse na raia. Peça ao PH Platform o pacote de revisão (P13) e copie `.github/pull_request_template.md` para um rascunho local. Termine no marcador Demo complete.
 
-**EN** ✅ The packet names one candidate SHA, a clean worktree, each check with its observation, and its limitations. The PR is a local draft.
+**EN** ✅ All six steps are visible, ending on Decide. The PR draft names one commit and lists the open INV-04 finding.
 
-**PT-BR** ✅ O pacote cita um SHA do candidato, árvore limpa, cada checagem com sua observação e as limitações. O PR é um rascunho local.
+**PT-BR** ✅ Os seis passos ficam visíveis, terminando em Decide. O rascunho do PR cita um commit e lista o achado INV-04 em aberto.
 
-**EN** ⚠️ Avoid starting `verify:all` in this three-minute block. If Platform has not replied, read the packet fields from the template yourself.
+**EN** ⚠️ Do not start `verify:all` in this block. If Platform has not replied, read the packet fields yourself.
 
-**PT-BR** ⚠️ Evite iniciar `verify:all` nesses três minutos. Se Platform não tiver respondido, leia você mesma os campos do template.
+**PT-BR** ⚠️ Não inicie `verify:all` neste bloco. Se o Platform não responder, leia você mesma os campos do pacote.
 
 #### Say it · Fale (leia em voz alta)
 
-**In the Feature Map · No Feature Map**
+**Clicks 1–6 · Cliques 1–6**
 
-**EN** Here’s the part you can take back to your team. This Feature Map starts with what a person does: someone approves a purchase. It names the records that should exist afterward and the failures worth checking. The skill tells the operator how to run that check, and the harness gives it a disposable environment, captures the result and cleans up.
+**EN** Let’s replay what just happened. PH Lead scoped the work. PH Engineer proposed a hypothesis and the smallest diff. I ran it and committed it, so there is one commit to talk about. Quality and Security verified that same commit and found one open issue. PH Platform turned it into evidence and a draft pull request that stays local until a review repository is authorized. And the last box is mine: a human decides.
 
-**PT-BR** Esta é a parte que vocês podem levar para a equipe. O Feature Map começa pela ação de uma pessoa: aprovar uma compra. Ele descreve os registros que devem existir depois e as falhas que vale conferir. A skill orienta a execução, e o harness fornece um ambiente descartável, captura o resultado e faz a limpeza.
+**PT-BR** Vamos rever o que aconteceu. O PH Lead delimitou o trabalho. O PH Engineer propôs uma hipótese e o menor diff. Eu executei e fiz o commit, então existe um único commit em discussão. Quality e Security verificaram esse mesmo commit e encontraram um problema em aberto. O PH Platform transformou isso em evidência e num rascunho de pull request que fica local até existir um repositório de revisão autorizado. E a última caixa é minha: uma pessoa decide.
 
 **Demo complete · Fim da demo**
 
-**EN** That’s the end of the live demo. We went from five empty bots to a candidate whose evidence is bound to one commit. The pull request is still a local draft. It only goes to a remote if the organizer authorizes a review repository. Now, the review is yours.
+**EN** That’s the end of the live demo. We went from five empty bots to one commit with receipts and one honest open finding. Now the review is yours.
 
-**PT-BR** Aqui termina a demo ao vivo. Saímos de cinco bots vazios para um candidato com evidências vinculadas a um commit. O pull request ainda é um rascunho local. Ele só vai para um remoto se a organização autorizar um repositório de revisão. Agora, a revisão é de vocês.
+**PT-BR** Aqui termina a demo ao vivo. Saímos de cinco bots vazios para um commit com registros e um achado em aberto, dito com honestidade. Agora a revisão é de vocês.
 
 #### ✂️ If you are late · Se atrasar
 
-**EN** Skip the Feature Map. Read only “Demo complete” and advance at 11:45.
+**EN** Reveal all six steps at once and read only “Demo complete”.
 
-**PT-BR** Pule o Feature Map. Leia apenas “Demo complete” e avance às 11:45.
+**PT-BR** Revele os seis passos de uma vez e leia apenas “Demo complete”.
 
 <!-- slide:review -->
 ### 11:45–11:48 BRT · 3 min · slide 16/20 · block 3 · Evidence · 1 click
@@ -606,31 +594,31 @@ Selos de evidência no deck: **Historical** (gravado antes, identificado pelo SH
 
 #### Hands-on · Passo a passo
 
-**EN** Leave the answer hidden. Read the three rows and point to the Exercise label. Click **Start 30 s timer** for APPROVE or HOLD with one reason. Read one answer, then press the right arrow once.
+**EN** Leave the answer hidden. Read the three rows and point to the Exercise label. Click **Start 30 s timer**, read one answer, then press the right arrow once.
 
-**PT-BR** Deixe a resposta oculta. Leia as três linhas e aponte o selo Exercise. Clique em **Start 30 s timer** para APPROVE ou HOLD com um motivo. Leia uma resposta e só então aperte a seta direita.
+**PT-BR** Deixe a resposta oculta. Leia as três linhas e aponte o selo Exercise. Clique em **Start 30 s timer**, leia uma resposta e só então aperte a seta direita.
 
-**EN** ✅ The expected answer is HOLD. The security result is for `67d5f4e`; the exercise candidate and budget result identify `6ba0bed`.
+**EN** ✅ The expected answer is HOLD: the candidate and the budget run end in `…bed`, the security run in `…f4e`.
 
-**PT-BR** ✅ A resposta esperada é HOLD. O resultado de segurança é de `67d5f4e`; o candidato do exercício e o resultado financeiro identificam `6ba0bed`.
+**PT-BR** ✅ A resposta esperada é HOLD: o candidato e a execução financeira terminam em `…bed`, a de segurança em `…f4e`.
 
-**EN** ⚠️ If the chat is silent, ask people to compare the last three characters of the two SHAs, then reveal.
+**EN** ⚠️ If the chat is silent, ask people to compare the last three characters, then reveal.
 
-**PT-BR** ⚠️ Se o chat ficar em silêncio, peça que comparem os três últimos caracteres dos dois SHAs e então revele.
+**PT-BR** ⚠️ Se o chat ficar em silêncio, peça que comparem os três últimos caracteres e então revele.
 
 #### Say it · Fale (leia em voz alta)
 
 **Before the vote · Antes da votação**
 
-**EN** You’re reviewing this pull request. It’s a teaching exercise built from two recorded runs, and both attachments say pass. Read the revision the pull request asks you to approve. Now read the revision beside each result. Would you approve this PR, or hold it? Type approve or hold, and tell me which evidence you’d ask for.
+**EN** This is a teaching exercise built from two recorded runs, and both attachments say pass. Look at the last three characters. The pull request asks you to approve “bed”. The budget run is “bed”. The security run is “f4e”. Would you merge this PR, or hold it? Type approve or hold, and tell me which evidence you’d ask for.
 
-**PT-BR** Vocês estão revisando este pull request. É um exercício didático montado com duas execuções registradas, e os dois anexos dizem pass. Leiam a revisão que o PR pede para aprovar. Agora leiam a revisão ao lado de cada resultado. Vocês aprovariam este PR ou segurariam? Digitem approve ou hold e digam qual evidência pediriam.
+**PT-BR** Este é um exercício didático montado com duas execuções registradas, e os dois anexos dizem pass. Olhem os três últimos caracteres. O pull request pede aprovação para “bed”. A execução financeira é “bed”. A de segurança é “f4e”. Vocês fariam o merge deste PR ou segurariam? Digitem approve ou hold e digam qual evidência pediriam.
 
 **Click 1 · Clique 1**
 
-**EN** I would hold. The security check passed, but on a different commit. Before deciding, I’d ask Security to run that check on our candidate, and I’d look at the independent CI status for the same SHA. A pass only counts for the revision it ran on. And the decision stays with the human reviewer.
+**EN** I would hold. The security check passed, but on a different commit. I’d ask Security to run it on our candidate and check independent CI for the same commit. A pass only counts for the commit it ran on, which is exactly what you just watched me do live.
 
-**PT-BR** Eu seguraria. A checagem de segurança passou, mas em outro commit. Antes de decidir, eu pediria a Security que rodasse essa checagem no nosso candidato e olharia o CI independente para o mesmo SHA. Um pass só vale para a revisão em que rodou. E a decisão continua com a pessoa revisora.
+**PT-BR** Eu seguraria. A checagem de segurança passou, mas em outro commit. Eu pediria a Security que rodasse no nosso candidato e conferiria o CI independente para o mesmo commit. Um pass só vale para o commit em que rodou, exatamente o que vocês me viram fazer ao vivo.
 
 #### ✂️ If you are late · Se atrasar
 

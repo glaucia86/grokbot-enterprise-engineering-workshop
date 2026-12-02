@@ -18,7 +18,7 @@ const slides = [...document.querySelectorAll<HTMLElement>(".slides > section")];
 const demoStations = new Set(slides.map((slide) => slide.dataset.demoStation).filter(Boolean)).size;
 
 for (const slide of slides) {
-  slide.dataset.backgroundColor = palette.getPropertyValue(slide.classList.contains("dark") ? "--navy" : "--canvas").trim();
+  slide.dataset.backgroundColor = palette.getPropertyValue(slide.classList.contains("dark") ? "--stage" : "--paper").trim();
   if (slide.matches(".dark")) slide.dataset.backgroundGradient = palette.getPropertyValue("--spotlight").trim();
 
   const tracker = document.createElement("ol");

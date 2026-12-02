@@ -4,14 +4,14 @@ import { join } from "node:path";
 import { root } from "../engineering/runtime";
 
 const ids = [
-  "start", "follow-along", "trust", "try-the-app", "trust-pyramid", "procurement-hub", "boundaries",
+  "start", "follow-along", "trust", "incident", "trust-pyramid", "procurement-hub", "boundaries",
   "live-demo", "reproduce", "hypothesis", "race", "runtime", "agent-loop", "verify-live", "run-harness",
   "review", "optional-extension", "your-path", "takeaways", "questions",
 ];
 const fonts = [
-  "ibm-plex-mono-latin-400-normal.woff2", "ibm-plex-mono-latin-600-normal.woff2",
-  "ibm-plex-sans-latin-400-normal.woff2", "ibm-plex-sans-latin-500-normal.woff2",
-  "ibm-plex-sans-latin-600-normal.woff2", "ibm-plex-sans-latin-700-normal.woff2",
+  "geist-mono-latin-400-normal.woff2", "geist-mono-latin-500-normal.woff2",
+  "geist-sans-latin-400-normal.woff2", "geist-sans-latin-500-normal.woff2", "geist-sans-latin-600-normal.woff2",
+  "instrument-serif-latin-400-italic.woff2", "instrument-serif-latin-400-normal.woff2",
 ];
 
 test("the published deck carries the talk track but not the private bot prompts", async ({ request }) => {
@@ -21,10 +21,9 @@ test("the published deck carries the talk track but not the private bot prompts"
     .map((entry) => join(entry.parentPath, entry.name).slice(directory.length + 1).replaceAll("\\", "/"))
     .sort();
   expect(files).toEqual([
-    "assets/architecture.svg", "assets/bloub-default-cycle.gif", "assets/bloub-cycle-still.webp",
-    "assets/bloub-license.txt", "assets/concurrency.svg", "assets/credits.txt",
-    "assets/fonts/ibm-plex-license.txt", ...fonts.map((font) => "assets/fonts/" + font),
-    "assets/glaucia-lemos.jpg", "assets/procurement-hub-detail.webp", "assets/verification-loop.svg",
+    "assets/bloub-default-cycle.gif", "assets/bloub-cycle-still.webp", "assets/bloub-license.txt", "assets/credits.txt",
+    "assets/fonts/geist-license.txt", "assets/fonts/instrument-serif-license.txt", ...fonts.map((font) => "assets/fonts/" + font),
+    "assets/glaucia-lemos.jpg", "assets/procurement-hub-overspent.webp",
     "deck.css", "deck.js", "index.html", "reset.css", "reveal-license.txt", "reveal.css",
   ].sort());
   const html = await (await request.get("/workshop/")).text();
@@ -35,13 +34,14 @@ test("the published deck carries the talk track but not the private bot prompts"
   expect((await request.get("/workshop/grokbot-profiles.md")).status()).toBe(404);
 });
 
-test("the deck renders with the self-hosted IBM Plex fonts", async ({ page }) => {
+test("the deck renders with the self-hosted editorial fonts", async ({ page }) => {
   await page.goto("/workshop/#/follow-along");
   await expect.poll(() => page.evaluate(async () => {
     await document.fonts.ready;
-    return ["600 20px 'IBM Plex Sans'", "400 20px 'IBM Plex Mono'"].every((font) => document.fonts.check(font));
+    return ["400 20px 'Instrument Serif'", "500 20px 'Geist'", "400 20px 'Geist Mono'"].every((font) => document.fonts.check(font));
   })).toBe(true);
-  await expect(page.locator("#follow-along h2")).toHaveCSS("font-family", /IBM Plex Sans/);
+  await expect(page.locator("#follow-along h2")).toHaveCSS("font-family", /Instrument Serif/);
+  await expect(page.locator("#follow-along p.footnote")).toHaveCSS("font-family", /Geist/);
 });
 
 const cast = ["PH Lead", "PH Engineer", "PH Quality", "PH Security", "PH Platform"];
@@ -138,7 +138,7 @@ test("the opening tells the room how to start before any repository or vote", as
   expect(order.findIndex(({ id }) => id === "follow-along")).toBeLessThan(order.findIndex(({ id }) => id === "trust"));
   expect(order.findIndex(({ code }) => code)).toBeGreaterThan(order.findIndex(({ id }) => id === "hypothesis"));
   await page.getByRole("button", { name: "next slide" }).click();
-  await expect(page.locator("#trust.present .question-line")).toContainText("How many should succeed?");
+  await expect(page.locator("#trust.present h2")).toContainText("How many should succeed?");
 });
 
 test("no slide reveals the fix before the room hypothesis", async ({ page }) => {
@@ -159,21 +159,21 @@ test("no slide reveals the fix before the room hypothesis", async ({ page }) => 
 
 test("keyboard, controls and the pyramid reveal the five layers in order", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/workshop/#/try-the-app");
+  await page.goto("/workshop/#/incident");
   await page.getByRole("button", { name: "next slide" }).click();
   const pyramid = page.locator("#trust-pyramid.present");
   await expect(pyramid).toBeVisible();
   await expect(pyramid.locator(".fragment.visible")).toHaveCount(0);
   const layers = [
-    "Codebase & Architecture",
-    "Deterministic Checks",
-    "Runtime Verification",
-    "Formal Verification",
-    "Prose, Skills & Review",
+    "Codebase & architecture",
+    "Deterministic checks",
+    "Runtime verification",
+    "Formal verification",
+    "Prose, skills & review",
   ];
   for (const layer of layers) {
     await page.keyboard.press("ArrowRight");
-    await expect(pyramid.locator(".current-fragment strong")).toHaveText(layer);
+    await expect(pyramid.locator("svg .current-fragment")).toContainText(layer);
   }
   await expect(pyramid.locator(".fragment.visible")).toHaveCount(5);
   await page.keyboard.press("ArrowLeft");
@@ -185,8 +185,10 @@ test("the live demo runway creates five bots and the badge tracks six stations",
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/workshop/#/live-demo");
   const runway = page.locator("#live-demo.present");
-  await expect(runway.locator(".runway li")).toHaveCount(6);
-  await expect(runway.locator(".runway li.current")).toContainText("Create the team");
+  await expect(runway.locator(".figure svg title")).toHaveText("The live demo, station by station");
+  for (const station of ["Create the team", "Kickoff + RED", "Hypothesis", "Compare + patch", "Verify same SHA", "Evidence + PR"]) {
+    await expect(runway.locator(".figure svg")).toContainText(station);
+  }
   const bots = runway.locator(".roster .bot-create");
   await expect(bots.locator("figcaption")).toContainText(cast);
   await expect(runway.locator(".roster .when-created:visible")).toHaveCount(0);
@@ -219,8 +221,8 @@ test("the live demo runway creates five bots and the badge tracks six stations",
 test("each piece of evidence names where it comes from", async ({ page }) => {
   await page.goto("/workshop/#/start");
   for (const [id, kind, text] of [
-    ["try-the-app", "prepared", "reference UI capture"],
-    ["reproduce", "historical", "starter 5377971"],
+    ["incident", "prepared", "starter rehearsal"],
+    ["reproduce", "historical", "rehearsal run"],
     ["verify-live", "expected", "confirm in the terminal"],
     ["review", "exercise", "mixed revisions"],
     ["optional-extension", "prepared", "6ba0bed"],
@@ -230,9 +232,11 @@ test("each piece of evidence names where it comes from", async ({ page }) => {
     await expect(chip, id).toContainText(text, { ignoreCase: true });
   }
   await expect(page.locator("#reproduce .evidence-note")).toContainText("only the terminal run counts as live");
+  await expect(page.locator("#reproduce .sha")).toHaveText("rehearsal · starter 5377971");
+  await expect(page.locator("#incident img")).toHaveAttribute("alt", /over its allocation by \$4,000/);
   await expect(page.locator("#your-path")).toContainText("--slice starter");
   await expect(page.locator("#your-path")).toContainText("--slice solution");
-  await expect(page.locator("#your-path")).toContainText("Push only to a review repository the organizer authorizes");
+  await expect(page.locator("#your-path")).toContainText("Push only to a review repository the organizer authorizes.");
 });
 
 test("vote timers count down on the slide and reset when the slide changes", async ({ page }) => {
@@ -301,7 +305,7 @@ test("speaker notes match all slides, budget 60 minutes and open in Reveal speak
   await expect(page.locator("#review .notes")).toContainText("I would hold");
   await expect(page.locator("#reproduce .notes")).toContainText("historical capture from revision 5377971");
   for (const [id, role] of [
-    ["procurement-hub", cast[0]], ["runtime", cast[1]], ["run-harness", cast[4]],
+    ["procurement-hub", cast[0]], ["runtime", cast[1]],
   ]) {
     await expect(page.locator(`#${id} .face figcaption`)).toHaveText(role);
   }
@@ -321,42 +325,38 @@ test("speaker notes match all slides, budget 60 minutes and open in Reveal speak
   await expect(notes.locator(".pacing")).toContainText(/00:4[12]:\d\d/);
 });
 
-test("the room sees the race, the lock, receipts and vote answer on cue", async ({ page }) => {
+test("the room sees the race, the lock, the receipts and the vote answer on cue", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const [id, cues] of [
-    ["race", ["Reads Engineering · $10k", "stale balance", "overspent"]],
-    ["runtime", ["Waits for Engineering", "reads $3k", "stays PENDING"]],
-    ["verify-live", ["One $7k commitment", "no second commitment", "same key returns 403"]],
+    ["race", ["READ $10,000", "POST $7,000", "$14,000 committed"]],
+    ["runtime", ["LOCK + READ", "READ $3,000", "409 NO BUDGET"]],
+    ["verify-live", ["200 · APPROVED", "409 · NO BUDGET", "403 · FORBIDDEN"]],
+    ["run-harness", ["Scope", "Hypothesis", "Run + commit", "Same SHA", "Evidence", "Decide"]],
     ["review", ["re-run security on candidate 6ba0bed"]],
   ] as const) {
     await page.goto("/workshop/#/" + id);
     const slide = page.locator("#" + id + ".present");
-    for (const [step, cue] of cues.entries()) {
-      const fragment = slide.locator(".fragment").filter({ hasText: cue });
-      await expect(fragment).toBeHidden();
+    for (const cue of cues) {
+      const fragment = slide.locator(".fragment").filter({ hasText: cue }).first();
+      await expect(fragment).not.toHaveClass(/\bvisible\b/);
       await page.keyboard.press("ArrowRight");
-      await expect(fragment).toBeVisible();
-      if (id === "race" || id === "runtime") {
-        const balance = step === 0 ? "$10,000" : id === "race" ? "−$4,000" : "$3,000";
-        await expect(slide.locator(".balance-meter strong:visible")).toHaveText(balance);
-      }
+      await expect(fragment).toHaveClass(/\bvisible\b/);
     }
     await page.keyboard.press("ArrowLeft");
-    await expect(slide.locator(".fragment").last()).toBeHidden();
+    await expect(slide.locator(".fragment").last()).not.toHaveClass(/\bvisible\b/);
   }
 });
 
-test("the starter trace morphs into the reference trace with auto-animate", async ({ page }) => {
-  await page.goto("/workshop/#/race/2");
-  await expect(page.locator("#race.present .balance-meter strong:visible")).toHaveText("−$4,000");
-  await page.keyboard.press("ArrowRight");
-  await expect(page.locator("#runtime.present")).toBeVisible();
-  await expect(page.locator("#race[data-auto-animate], #runtime[data-auto-animate]")).toHaveCount(2);
-  for (const shared of ["trace-kicker", "trace-title", "balance", "trace"]) {
-    await expect(page.locator(`#race [data-id="${shared}"]`)).toHaveCount(1);
-    await expect(page.locator(`#runtime [data-id="${shared}"]`)).toHaveCount(1);
+test("diagrams are inlined as accessible figures with namespaced ids", async ({ page }) => {
+  await page.goto("/workshop/#/start");
+  const figures = page.locator(".figure svg[role=img]");
+  await expect(figures).toHaveCount(10);
+  const ids = await page.locator(".figure svg [id]").evaluateAll((nodes) => nodes.map((node) => node.id));
+  expect(new Set(ids).size).toBe(ids.length);
+  for (const figure of await figures.all()) {
+    const label = await figure.getAttribute("aria-labelledby");
+    for (const id of label!.split(" ")) await expect(page.locator("#" + id)).not.toBeEmpty();
   }
-  await expect(page.locator("#runtime .balance-meter strong:visible")).toHaveText("$10,000");
 });
 
 for (const [name, viewport] of [
@@ -374,7 +374,7 @@ for (const [name, viewport] of [
       page.on("response", (response) => {
         if (response.status() >= 400) failures.push(response.url());
       });
-      const complete = new Map([["trust-pyramid", 4], ["live-demo", 4], ["race", 2], ["runtime", 2], ["verify-live", 2]]);
+      const complete = new Map([["trust-pyramid", 4], ["live-demo", 4], ["race", 2], ["runtime", 2], ["verify-live", 2], ["run-harness", 5]]);
       for (const id of ids) {
         const hash = complete.has(id) ? `${id}/${complete.get(id)}` : id;
         await page.goto("/workshop/#/" + hash);

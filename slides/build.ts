@@ -9,24 +9,33 @@ const assets = {
   "reset.css": reveal + "/dist/reset.css",
   "reveal.css": reveal + "/dist/reveal.css",
   "reveal-license.txt": reveal + "/LICENSE",
-  "assets/procurement-hub-detail.webp": "docs/media/procurement-hub-detail.webp",
+  "assets/procurement-hub-overspent.webp": "docs/media/procurement-hub-overspent.webp",
   "assets/glaucia-lemos.jpg": "docs/media/glaucia-lemos.jpg",
-  "assets/architecture.svg": "slides/assets/architecture.svg",
-  "assets/concurrency.svg": "slides/assets/concurrency.svg",
-  "assets/verification-loop.svg": "slides/assets/verification-loop.svg",
   "assets/bloub-default-cycle.gif": "slides/assets/bloub-default-cycle.gif",
   "assets/bloub-cycle-still.webp": "slides/assets/bloub-cycle-still.webp",
   "assets/bloub-license.txt": "slides/assets/bloub-license.txt",
   "assets/credits.txt": "slides/assets/credits.txt",
-  "assets/fonts/ibm-plex-license.txt": "node_modules/@fontsource/ibm-plex-sans/LICENSE",
+  "assets/fonts/geist-license.txt": "node_modules/@fontsource/geist-sans/LICENSE",
+  "assets/fonts/instrument-serif-license.txt": "node_modules/@fontsource/instrument-serif/LICENSE",
   ...Object.fromEntries([
-    ...["400", "500", "600", "700"].map((weight) => ["ibm-plex-sans", weight]),
-    ...["400", "600"].map((weight) => ["ibm-plex-mono", weight]),
-  ].map(([family, weight]) => {
-    const file = `${family}-latin-${weight}-normal.woff2`;
+    ["instrument-serif", "400-normal"], ["instrument-serif", "400-italic"],
+    ...["400", "500", "600"].map((weight) => ["geist-sans", weight + "-normal"]),
+    ...["400", "500"].map((weight) => ["geist-mono", weight + "-normal"]),
+  ].map(([family, face]) => {
+    const file = `${family}-latin-${face}.woff2`;
     return ["assets/fonts/" + file, `node_modules/@fontsource/${family}/files/${file}`];
   })),
 };
+
+async function renderDiagrams(html: string) {
+  return (await Promise.all(html.split(/(<!-- diagram:[\w-]+ -->)/).map(async (part) => {
+    const slug = /^<!-- diagram:([\w-]+) -->$/.exec(part)?.[1];
+    if (!slug) return part;
+    const svg = await Bun.file(join(root, "docs/diagrams/svg", slug + ".svg")).text();
+    return svg.replace(/^<\?xml[^>]*>\s*/, "")
+      .replace(/<g data-step="(\d+)">/g, (_match, step: string) => `<g class="fragment" data-fragment-index="${Number(step) - 1}">`);
+  }))).join("");
+}
 
 const avatars = new Map(Object.entries({
   "engineering-lead": "bloub-squircle-attentif-rouge-anime.svg",
@@ -60,7 +69,7 @@ async function renderAvatars(html: string) {
 }
 
 async function renderDeck() {
-  const source = await renderAvatars(await Bun.file(join(root, "slides/index.html")).text());
+  const source = await renderDiagrams(await renderAvatars(await Bun.file(join(root, "slides/index.html")).text()));
   const marker = /<!-- speaker:([\w-]+) -->/g;
 
   const guide = await Bun.file(join(root, "slides/presenter-guide.md")).text();
