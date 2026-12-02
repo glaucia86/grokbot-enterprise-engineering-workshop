@@ -97,3 +97,13 @@ test("a participant that completes before reading releases the other participant
   await expect(waiting).resolves.toMatchObject([{ status: "rejected" }, { status: "fulfilled", value: "early" }]);
   expect(vi.getTimerCount()).toBe(0);
 });
+
+test("group sizes beyond the app pool capacity fail before opening an observer", async () => {
+  const settled = Promise.allSettled([participant(1, async () => {}, "ph42-test:3")]);
+  await vi.advanceTimersByTimeAsync(2_000);
+  await expect(settled).resolves.toMatchObject([
+    { status: "rejected", reason: { message: "Lab synchronization requires two participants." } },
+  ]);
+  expect(observer.probe).not.toHaveBeenCalled();
+  expect(vi.getTimerCount()).toBe(0);
+});

@@ -57,16 +57,18 @@ async function readSnapshot(db: postgres.Sql, costCenterId: string, requestIds: 
     from financial_commitments
     where cost_center_id = ${costCenterId}
   `;
-  const requests = await db<{ id: string; status: string }[]>`
-    select id, status
-    from purchase_requests
-    where id = any(${requestIds}::uuid[])
-    order by id
-  `;
-  const [audits] = await db<{ approved: number }[]>`
-    select count(*)::int as approved
-    from audit_events
-    where request_id = any(${requestIds}::uuid[]) and event_type = 'APPROVED'
+  const requests = await db<BudgetSnapshot["requests"]>`
+    select request.id, request.status, request.amount_minor::int as "amountMinor",
+      commitment.count as "commitmentsCount", commitment.total as "commitmentsSumMinor",
+      (select count(*)::int from audit_events where request_id = request.id and event_type = 'APPROVED') as "approvedAuditCount"
+    from purchase_requests request
+    cross join lateral (
+      select count(*)::int as count, coalesce(sum(amount_minor), 0)::int as total
+      from financial_commitments
+      where request_id = request.id and cost_center_id = ${costCenterId}
+    ) commitment
+    where request.cost_center_id = ${costCenterId} and request.id = any(${requestIds}::uuid[])
+    order by request.id
   `;
   const allocatedBudgetMinor = Number(center.allocated);
   const committedBudgetMinor = Number(center.committed);
@@ -79,7 +81,7 @@ async function readSnapshot(db: postgres.Sql, costCenterId: string, requestIds: 
     commitmentsCount: commitments.count,
     commitmentsSumMinor: Number(commitments.total),
     approvedRequestCount: requests.filter(({ status }) => status === "APPROVED").length,
-    approvedAuditCount: audits.approved,
+    approvedAuditCount: requests.reduce((count, request) => count + request.approvedAuditCount, 0),
     requests,
   };
 }
@@ -110,11 +112,11 @@ async function main() {
       const suffix = crypto.randomUUID().slice(0, 8).toUpperCase();
       costCenterId = crypto.randomUUID();
       costCenterCode = `CC-PH42-${suffix}`;
-      isolatedScenarioStarted = true;
       await db`
         insert into cost_centers (id, tenant_id, code, name, currency, allocated_budget_minor, committed_budget_minor)
         values (${costCenterId}, ${NORTHSTAR_TENANT_ID}, ${costCenterCode}, 'PH-42 Isolated Budget Scenario', 'USD', ${ALLOCATED_MINOR}, 0)
       `;
+      isolatedScenarioStarted = true;
     } else {
       await db.begin(async (sql) => {
         const [{ exists: hasDecisionKeys }] = await sql<{ exists: boolean }[]>`

@@ -16,7 +16,14 @@ function snapshot(approved: number) {
     commitmentsSumMinor: approved * 700_000,
     approvedRequestCount: approved,
     approvedAuditCount: approved,
-    requests: [first, second].map((id, index) => ({ id, status: index < approved ? "APPROVED" : "PENDING" })),
+    requests: [first, second].map((id, index) => ({
+      id,
+      status: index < approved ? "APPROVED" : "PENDING",
+      amountMinor: 700_000,
+      commitmentsCount: Number(index < approved),
+      commitmentsSumMinor: index < approved ? 700_000 : 0,
+      approvedAuditCount: Number(index < approved),
+    })),
   };
 }
 
@@ -57,4 +64,16 @@ test("approval counts cannot replace the persisted loser state and audit evidenc
   const wrongAudit = report(2);
   wrongAudit.after.approvedAuditCount = 1;
   expect(verifyPh42Observation(wrongAudit, 1, true)).toBe("fail");
+});
+
+test("matching totals cannot hide commitments or approval events on the wrong request", () => {
+  const wrongCommitments = report(1);
+  wrongCommitments.after.requests[0].commitmentsCount = 0;
+  wrongCommitments.after.requests[1].commitmentsCount = 1;
+  expect(verifyPh42Observation(wrongCommitments, 0, false)).toBe("fail");
+
+  const wrongAudits = report(2);
+  wrongAudits.after.requests[0].approvedAuditCount = 0;
+  wrongAudits.after.requests[1].approvedAuditCount = 2;
+  expect(verifyPh42Observation(wrongAudits, 1, true)).toBe("fail");
 });

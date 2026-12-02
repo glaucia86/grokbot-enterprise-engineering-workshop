@@ -14,7 +14,14 @@ const snapshotSchema = z.object({
   commitmentsSumMinor: z.int(),
   approvedRequestCount: z.int(),
   approvedAuditCount: z.int(),
-  requests: z.array(z.object({ id: z.uuid(), status: z.string() })),
+  requests: z.array(z.object({
+    id: z.uuid(),
+    status: z.string(),
+    amountMinor: z.int(),
+    commitmentsCount: z.int(),
+    commitmentsSumMinor: z.int(),
+    approvedAuditCount: z.int(),
+  })),
 });
 
 export type BudgetSnapshot = z.infer<typeof snapshotSchema>;
@@ -39,8 +46,13 @@ export function violatedInvariants(after: BudgetSnapshot) {
     violations.push("INV-01");
   }
   if (after.availableBudgetMinor < 0) violations.push("INV-02");
-  if (after.approvedAuditCount !== after.approvedRequestCount) violations.push("INV-08");
-  if (after.commitmentsCount !== after.approvedRequestCount) violations.push("INV-09");
+  if (after.requests.some((request) => request.approvedAuditCount !== Number(request.status === "APPROVED"))) {
+    violations.push("INV-08");
+  }
+  if (after.commitmentsCount !== after.approvedRequestCount || after.requests.some((request) => {
+    const approved = Number(request.status === "APPROVED");
+    return request.commitmentsCount !== approved || request.commitmentsSumMinor !== approved * request.amountMinor;
+  })) violations.push("INV-09");
   return violations;
 }
 
@@ -53,6 +65,14 @@ function matchesBudget(snapshot: BudgetSnapshot, approvals: number) {
     snapshot.approvedRequestCount === approvals && snapshot.approvedAuditCount === approvals;
 }
 
+function matchesRequest(snapshot: BudgetSnapshot, id: string, status: "APPROVED" | "PENDING") {
+  const request = snapshot.requests.find((request) => request.id === id);
+  const approved = Number(status === "APPROVED");
+  return request?.status === status && request.amountMinor === REQUEST_AMOUNT_MINOR &&
+    request.commitmentsCount === approved && request.approvedAuditCount === approved &&
+    request.commitmentsSumMinor === approved * REQUEST_AMOUNT_MINOR;
+}
+
 export function classifyPh42Observation(value: unknown): "serialized" | "reproduced" | "unexpected" | "blocked" {
   const parsed = observationSchema.safeParse(value);
   if (!parsed.success) return "unexpected";
@@ -63,13 +83,12 @@ export function classifyPh42Observation(value: unknown): "serialized" | "reprodu
     !matchesBudget(before, 0) || before.costCenterId !== after.costCenterId ||
     before.costCenterCode !== after.costCenterCode || before.requests.length !== 2 || after.requests.length !== 2 ||
     responses[0].requestId === responses[1].requestId ||
-    !responses.every(({ requestId }) => before.requests.some(({ id, status }) => id === requestId && status === "PENDING"))
+    !responses.every(({ requestId }) => matchesRequest(before, requestId, "PENDING"))
   ) return "unexpected";
 
   const outcomes = responses.map(({ requestId, httpStatus, requestStatus, errorCode }) => {
-    const persisted = after.requests.find(({ id }) => id === requestId)?.status;
-    if (httpStatus === 200 && requestStatus === "APPROVED" && errorCode === null && persisted === "APPROVED") return "approved";
-    if (httpStatus === 409 && requestStatus === null && errorCode === "INSUFFICIENT_BUDGET" && persisted === "PENDING") return "declined";
+    if (httpStatus === 200 && requestStatus === "APPROVED" && errorCode === null && matchesRequest(after, requestId, "APPROVED")) return "approved";
+    if (httpStatus === 409 && requestStatus === null && errorCode === "INSUFFICIENT_BUDGET" && matchesRequest(after, requestId, "PENDING")) return "declined";
     return "unexpected";
   });
   if (outcomes.every((outcome) => outcome === "approved") && matchesBudget(after, 2)) return "reproduced";

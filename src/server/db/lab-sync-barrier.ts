@@ -3,7 +3,6 @@ import { isLabEnabled, labConnectionString } from "./lab-config";
 
 type Participant = { pid?: number; readComplete: boolean };
 type Group = {
-  expected: number;
   participants: Set<Participant>;
   ready: PromiseWithResolvers<void>;
   settled: boolean;
@@ -14,6 +13,7 @@ type Group = {
 
 const groups = new Map<string, Group>();
 const barrierPattern = /^([A-Za-z0-9_-]{1,64}):([2-8])$/;
+const participantsPerGroup = 2;
 
 function settle(group: Group, error?: Error) {
   if (group.settled) return;
@@ -27,12 +27,11 @@ function settle(group: Group, error?: Error) {
   });
 }
 
-function newGroup(expected: number): Group {
+function newGroup(): Group {
   const ready = Promise.withResolvers<void>();
   // The deadline can expire while every participant is still in a query.
   void ready.promise.catch(() => {});
   const group: Group = {
-    expected,
     participants: new Set(),
     ready,
     settled: false,
@@ -42,10 +41,10 @@ function newGroup(expected: number): Group {
 }
 
 function observeWhenReady(group: Group) {
-  if (group.settled || group.observer || group.participants.size !== group.expected) return;
+  if (group.settled || group.observer || group.participants.size !== participantsPerGroup) return;
   const participants = [...group.participants];
   const pids = participants.flatMap(({ pid }) => pid === undefined ? [] : [pid]);
-  if (pids.length !== group.expected || !participants.some(({ readComplete }) => readComplete)) return;
+  if (pids.length !== participantsPerGroup || !participants.some(({ readComplete }) => readComplete)) return;
 
   try {
     const observer = postgres(labConnectionString(), {
@@ -92,16 +91,16 @@ export async function withLabSyncParticipant<T>(
 ): Promise<T> {
   const match = isLabEnabled() && header ? barrierPattern.exec(header.trim()) : null;
   if (!match) return run();
+  if (Number(match[2]) !== participantsPerGroup) throw new Error("Lab synchronization requires two participants.");
 
   const key = `${tenantId}:${match[1]}`;
-  const expected = Number(match[2]);
-  const group = groups.get(key) ?? newGroup(expected);
+  const group = groups.get(key) ?? newGroup();
   groups.set(key, group);
   if (group.settled) {
     await group.ready.promise;
     throw new Error("Lab synchronization group already released.");
   }
-  if (group.expected !== expected || group.participants.size >= expected) {
+  if (group.participants.size >= participantsPerGroup) {
     const error = new Error("Invalid lab synchronization group membership.");
     settle(group, error);
     throw error;
