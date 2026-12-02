@@ -16,4 +16,4 @@ bun run browser:install
 bun run slides:verify
 ```
 
-The [speaker guide](presenter-guide.md) is embedded in the deck as Reveal notes, so it is public wherever the deck is published. The [bot setup prompts](grokbot-profiles.md) stay private: the build copies only its explicit asset list, including the self-hosted IBM Plex fonts (SIL Open Font License).
+The [speaker guide](presenter-guide.md) is embedded in the deck as Reveal notes, so it is public wherever the deck is published. The [bot setup prompts](grokbot-profiles.md) stay private: the build copies only its explicit asset list, including the self-hosted Space Grotesk, Inter and Geist Mono fonts (SIL Open Font License).

@@ -9,9 +9,9 @@ const ids = [
   "review", "optional-extension", "your-path", "takeaways", "questions",
 ];
 const fonts = [
-  "geist-mono-latin-400-normal.woff2", "geist-mono-latin-500-normal.woff2",
-  "geist-sans-latin-400-normal.woff2", "geist-sans-latin-500-normal.woff2", "geist-sans-latin-600-normal.woff2",
-  "instrument-serif-latin-400-italic.woff2", "instrument-serif-latin-400-normal.woff2",
+  "geist-mono-latin-400-normal.woff2", "geist-mono-latin-500-normal.woff2", "geist-mono-latin-600-normal.woff2",
+  "inter-latin-400-normal.woff2", "inter-latin-500-normal.woff2", "inter-latin-600-normal.woff2", "inter-latin-700-normal.woff2",
+  "space-grotesk-latin-500-normal.woff2", "space-grotesk-latin-600-normal.woff2", "space-grotesk-latin-700-normal.woff2",
 ];
 
 test("the published deck carries the talk track but not the private bot prompts", async ({ request }) => {
@@ -22,7 +22,8 @@ test("the published deck carries the talk track but not the private bot prompts"
     .sort();
   expect(files).toEqual([
     "assets/bloub-default-cycle.gif", "assets/bloub-cycle-still.webp", "assets/bloub-license.txt", "assets/credits.txt",
-    "assets/fonts/geist-license.txt", "assets/fonts/instrument-serif-license.txt", ...fonts.map((font) => "assets/fonts/" + font),
+    "assets/fonts/geist-mono-license.txt", "assets/fonts/inter-license.txt", "assets/fonts/space-grotesk-license.txt",
+    ...fonts.map((font) => "assets/fonts/" + font),
     "assets/glaucia-lemos.jpg", "assets/procurement-hub-overspent.webp",
     "deck.css", "deck.js", "index.html", "reset.css", "reveal-license.txt", "reveal.css",
   ].sort());
@@ -34,14 +35,14 @@ test("the published deck carries the talk track but not the private bot prompts"
   expect((await request.get("/workshop/grokbot-profiles.md")).status()).toBe(404);
 });
 
-test("the deck renders with the self-hosted editorial fonts", async ({ page }) => {
+test("the deck renders with the self-hosted Space Grotesk, Inter and Geist Mono fonts", async ({ page }) => {
   await page.goto("/workshop/#/follow-along");
   await expect.poll(() => page.evaluate(async () => {
     await document.fonts.ready;
-    return ["400 20px 'Instrument Serif'", "500 20px 'Geist'", "400 20px 'Geist Mono'"].every((font) => document.fonts.check(font));
+    return ["700 24px 'Space Grotesk'", "500 20px 'Inter'", "500 18px 'Geist Mono'"].every((font) => document.fonts.check(font));
   })).toBe(true);
-  await expect(page.locator("#follow-along h2")).toHaveCSS("font-family", /Instrument Serif/);
-  await expect(page.locator("#follow-along p.footnote")).toHaveCSS("font-family", /Geist/);
+  await expect(page.locator("#follow-along h2")).toHaveCSS("font-family", /Space Grotesk/);
+  await expect(page.locator("#follow-along p.footnote")).toHaveCSS("font-family", /Inter/);
 });
 
 const cast = ["PH Lead", "PH Engineer", "PH Quality", "PH Security", "PH Platform"];

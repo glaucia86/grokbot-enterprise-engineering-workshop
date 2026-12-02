@@ -15,12 +15,13 @@ const assets = {
   "assets/bloub-cycle-still.webp": "slides/assets/bloub-cycle-still.webp",
   "assets/bloub-license.txt": "slides/assets/bloub-license.txt",
   "assets/credits.txt": "slides/assets/credits.txt",
-  "assets/fonts/geist-license.txt": "node_modules/@fontsource/geist-sans/LICENSE",
-  "assets/fonts/instrument-serif-license.txt": "node_modules/@fontsource/instrument-serif/LICENSE",
+  "assets/fonts/space-grotesk-license.txt": "node_modules/@fontsource/space-grotesk/LICENSE",
+  "assets/fonts/inter-license.txt": "node_modules/@fontsource/inter/LICENSE",
+  "assets/fonts/geist-mono-license.txt": "node_modules/@fontsource/geist-mono/LICENSE",
   ...Object.fromEntries([
-    ["instrument-serif", "400-normal"], ["instrument-serif", "400-italic"],
-    ...["400", "500", "600"].map((weight) => ["geist-sans", weight + "-normal"]),
-    ...["400", "500"].map((weight) => ["geist-mono", weight + "-normal"]),
+    ...["500", "600", "700"].map((weight) => ["space-grotesk", weight + "-normal"]),
+    ...["400", "500", "600", "700"].map((weight) => ["inter", weight + "-normal"]),
+    ...["400", "500", "600"].map((weight) => ["geist-mono", weight + "-normal"]),
   ].map(([family, face]) => {
     const file = `${family}-latin-${face}.woff2`;
     return ["assets/fonts/" + file, `node_modules/@fontsource/${family}/files/${file}`];

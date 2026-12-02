@@ -6,12 +6,12 @@
 <title>The live demo, station by station</title>
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-:root { --color-paper: #22262f; --color-ink: #f6f4ef; --color-muted: #b9bfcc; --font-sans: 'Geist', system-ui, sans-serif; --font-serif: 'Instrument Serif', 'Noto Serif', serif; --font-mono: 'Geist Mono', ui-monospace, monospace; }
+:root { --color-paper: #07090f; --color-ink: #f8fafc; --color-muted: #cbd5e1; --font-display: 'Space Grotesk', system-ui, sans-serif; --font-sans: 'Inter', system-ui, sans-serif; --font-mono: 'Geist Mono', ui-monospace, monospace; }
 body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
 .frame { max-width: 1200px; width: 100%; }
 .diagram-container { width: 100%; overflow-x: auto; }
-.eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
-h1 { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 1.5rem; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+h1 { font-family: var(--font-display); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 1.5rem; }
 svg { width: 100%; min-width: 1200px; display: block; }
 @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
 </style>
@@ -24,41 +24,41 @@ svg { width: 100%; min-width: 1200px; display: block; }
 <svg viewBox="0 0 1200 288" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="demo-timeline-title demo-timeline-desc">
 <title id="demo-timeline-title">The live demo, station by station</title>
 <desc id="demo-timeline-desc">Timeline of the live demo from 11:11 to 11:45: create the team, kickoff and failing run, room hypothesis, compare and patch with an 11:35 timebox, verification on the same commit, evidence and draft pull request.</desc>
-<defs><marker id="demo-timeline-arrow-muted" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b9bfcc"/></marker><marker id="demo-timeline-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#f08a59"/></marker><marker id="demo-timeline-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#8fb1ea"/></marker></defs>
-<rect width="100%" height="100%" fill="#22262f"/>
-<rect x="40" y="72" width="236" height="48" rx="4" fill="#2e333e" stroke="rgba(246,244,239,0.28)" stroke-width="1"/>
-<text x="52" y="102" fill="#9aa3b5" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">01</text>
-<line x1="40" y1="120" x2="40" y2="148" stroke="rgba(246,244,239,0.28)" stroke-width="1"/>
-<text x="40" y="168" fill="#f6f4ef" font-size="16" font-family="'Geist', system-ui, sans-serif" font-weight="600">Create the team</text>
-<text x="40" y="188" fill="#b9bfcc" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">11:11</text>
-<rect x="280" y="72" width="116" height="48" rx="4" fill="#2e333e" stroke="rgba(246,244,239,0.28)" stroke-width="1"/>
-<text x="292" y="102" fill="#9aa3b5" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">02</text>
-<line x1="280" y1="120" x2="280" y2="196" stroke="rgba(246,244,239,0.28)" stroke-width="1"/>
-<text x="280" y="216" fill="#f6f4ef" font-size="16" font-family="'Geist', system-ui, sans-serif" font-weight="600">Kickoff + RED</text>
-<text x="280" y="236" fill="#b9bfcc" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">11:19</text>
-<rect x="400" y="72" width="86" height="48" rx="4" fill="#3a302c" stroke="#f08a59" stroke-width="1.6"/>
-<text x="412" y="102" fill="#f08a59" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">03</text>
-<line x1="400" y1="120" x2="400" y2="148" stroke="rgba(246,244,239,0.28)" stroke-width="1"/>
-<text x="400" y="168" fill="#f6f4ef" font-size="16" font-family="'Geist', system-ui, sans-serif" font-weight="600">Hypothesis</text>
-<text x="400" y="188" fill="#b9bfcc" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">11:23</text>
-<rect x="490" y="72" width="266" height="48" rx="4" fill="#2e333e" stroke="rgba(246,244,239,0.28)" stroke-width="1"/>
-<text x="502" y="102" fill="#9aa3b5" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">04</text>
-<line x1="490" y1="120" x2="490" y2="196" stroke="rgba(246,244,239,0.28)" stroke-width="1"/>
-<text x="490" y="216" fill="#f6f4ef" font-size="16" font-family="'Geist', system-ui, sans-serif" font-weight="600">Compare + patch</text>
-<text x="490" y="236" fill="#b9bfcc" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">11:26</text>
-<rect x="760" y="72" width="206" height="48" rx="4" fill="#2e333e" stroke="rgba(246,244,239,0.28)" stroke-width="1"/>
-<text x="772" y="102" fill="#9aa3b5" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">05</text>
-<line x1="760" y1="120" x2="760" y2="148" stroke="rgba(246,244,239,0.28)" stroke-width="1"/>
-<text x="760" y="168" fill="#f6f4ef" font-size="16" font-family="'Geist', system-ui, sans-serif" font-weight="600">Verify same SHA</text>
-<text x="760" y="188" fill="#b9bfcc" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">11:35</text>
-<rect x="970" y="72" width="86" height="48" rx="4" fill="#2e333e" stroke="rgba(246,244,239,0.28)" stroke-width="1"/>
-<text x="982" y="102" fill="#9aa3b5" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">06</text>
-<line x1="970" y1="120" x2="970" y2="196" stroke="rgba(246,244,239,0.28)" stroke-width="1"/>
-<text x="970" y="216" fill="#f6f4ef" font-size="16" font-family="'Geist', system-ui, sans-serif" font-weight="600">Evidence + PR</text>
-<text x="970" y="236" fill="#b9bfcc" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">11:42</text>
-<line x1="760" y1="48" x2="760" y2="136" stroke="#f08a59" stroke-width="1.6" stroke-dasharray="5,4"/>
-<rect x="698" y="30" width="124" height="20" rx="2" fill="#22262f"/>
-<text x="760" y="44" fill="#f08a59" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">11:35 TIMEBOX</text>
+<defs><marker id="demo-timeline-arrow-muted" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#cbd5e1"/></marker><marker id="demo-timeline-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#fbbf24"/></marker><marker id="demo-timeline-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#38bdf8"/></marker></defs>
+<rect width="100%" height="100%" fill="#07090f"/>
+<rect x="40" y="72" width="236" height="48" rx="4" fill="#101624" stroke="#2c364d" stroke-width="1.1"/>
+<text x="52" y="102" fill="#94a3b8" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">01</text>
+<line x1="40" y1="120" x2="40" y2="148" stroke="#2c364d" stroke-width="1"/>
+<text x="40" y="168" fill="#f8fafc" font-size="14" font-family="'Space Grotesk', system-ui, sans-serif" font-weight="600">Create the team</text>
+<text x="40" y="188" fill="#cbd5e1" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">11:11</text>
+<rect x="280" y="72" width="116" height="48" rx="4" fill="#101624" stroke="#2c364d" stroke-width="1.1"/>
+<text x="292" y="102" fill="#94a3b8" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">02</text>
+<line x1="280" y1="120" x2="280" y2="196" stroke="#2c364d" stroke-width="1"/>
+<text x="280" y="216" fill="#f8fafc" font-size="14" font-family="'Space Grotesk', system-ui, sans-serif" font-weight="600">Kickoff + RED</text>
+<text x="280" y="236" fill="#cbd5e1" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">11:19</text>
+<rect x="400" y="72" width="86" height="48" rx="4" fill="#231a0a" stroke="#fbbf24" stroke-width="1.8"/>
+<text x="412" y="102" fill="#fbbf24" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">03</text>
+<line x1="400" y1="120" x2="400" y2="148" stroke="#2c364d" stroke-width="1"/>
+<text x="400" y="168" fill="#f8fafc" font-size="14" font-family="'Space Grotesk', system-ui, sans-serif" font-weight="600">Hypothesis</text>
+<text x="400" y="188" fill="#cbd5e1" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">11:23</text>
+<rect x="490" y="72" width="266" height="48" rx="4" fill="#101624" stroke="#2c364d" stroke-width="1.1"/>
+<text x="502" y="102" fill="#94a3b8" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">04</text>
+<line x1="490" y1="120" x2="490" y2="196" stroke="#2c364d" stroke-width="1"/>
+<text x="490" y="216" fill="#f8fafc" font-size="14" font-family="'Space Grotesk', system-ui, sans-serif" font-weight="600">Compare + patch</text>
+<text x="490" y="236" fill="#cbd5e1" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">11:26</text>
+<rect x="760" y="72" width="206" height="48" rx="4" fill="#101624" stroke="#2c364d" stroke-width="1.1"/>
+<text x="772" y="102" fill="#94a3b8" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">05</text>
+<line x1="760" y1="120" x2="760" y2="148" stroke="#2c364d" stroke-width="1"/>
+<text x="760" y="168" fill="#f8fafc" font-size="14" font-family="'Space Grotesk', system-ui, sans-serif" font-weight="600">Verify same SHA</text>
+<text x="760" y="188" fill="#cbd5e1" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">11:35</text>
+<rect x="970" y="72" width="86" height="48" rx="4" fill="#101624" stroke="#2c364d" stroke-width="1.1"/>
+<text x="982" y="102" fill="#94a3b8" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">06</text>
+<line x1="970" y1="120" x2="970" y2="196" stroke="#2c364d" stroke-width="1"/>
+<text x="970" y="216" fill="#f8fafc" font-size="14" font-family="'Space Grotesk', system-ui, sans-serif" font-weight="600">Evidence + PR</text>
+<text x="970" y="236" fill="#cbd5e1" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">11:42</text>
+<line x1="760" y1="48" x2="760" y2="136" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="5,4"/>
+<rect x="698" y="30" width="124" height="20" rx="3" fill="#07090f"/>
+<text x="760" y="44" fill="#fbbf24" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.06em">11:35 TIMEBOX</text>
 </svg>
 </div>
 </div>

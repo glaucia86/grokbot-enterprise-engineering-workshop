@@ -17,9 +17,18 @@ const palette = getComputedStyle(document.documentElement);
 const slides = [...document.querySelectorAll<HTMLElement>(".slides > section")];
 const demoStations = new Set(slides.map((slide) => slide.dataset.demoStation).filter(Boolean)).size;
 
+const tones: Record<string, string> = {
+  amber: "--glow-amber",
+  blue: "--glow-blue",
+  crimson: "--glow-crimson",
+  emerald: "--glow-emerald",
+  violet: "--glow-violet",
+};
+
 for (const slide of slides) {
-  slide.dataset.backgroundColor = palette.getPropertyValue(slide.classList.contains("dark") ? "--stage" : "--paper").trim();
-  if (slide.matches(".dark")) slide.dataset.backgroundGradient = palette.getPropertyValue("--spotlight").trim();
+  slide.dataset.backgroundColor = palette.getPropertyValue("--bg").trim();
+  const glow = tones[slide.dataset.tone ?? "amber"] ?? "--glow-amber";
+  slide.dataset.backgroundGradient = palette.getPropertyValue(glow).trim();
 
   const tracker = document.createElement("ol");
   tracker.className = "acts";

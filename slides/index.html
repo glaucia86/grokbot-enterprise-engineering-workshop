@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="An advanced Packt workshop on verifying an enterprise financial approval incident from issue to verified pull request.">
   <title>GrokBot for Enterprise Engineering Workflows: From Issue to Verified Pull Request</title>
-  <link rel="preload" href="./assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="./assets/fonts/geist-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/space-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./reset.css">
   <link rel="stylesheet" href="./reveal.css">
   <link rel="stylesheet" href="./deck.css">
@@ -14,10 +14,10 @@
 <body>
   <main class="reveal" aria-label="Workshop slides">
     <div class="slides">
-    <section id="start" class="frame cover dark" data-act="open">
+    <section id="start" class="frame cover" data-act="open" data-tone="amber">
       <div class="stage">
         <div class="cover-layout"><div>
-          <p class="event-chip"><span>Packt advanced workshop</span><span>Dec 11, 2026 · 11:00 BRT</span></p>
+          <p class="event-chip"><i aria-hidden="true"></i><span>Packt advanced workshop</span><span>Dec 11, 2026 · 11:00 BRT</span></p>
           <p class="series">GrokBot for Enterprise Engineering Workflows</p>
           <h1>From Issue to <em>Verified Pull Request</em></h1>
           <p class="tagline">A financial incident, five bots, one verified pull request.</p>
@@ -27,10 +27,10 @@
       <!-- speaker:start -->
     </section>
 
-    <section id="follow-along" class="frame" data-act="open">
+    <section id="follow-along" class="frame" data-act="open" data-tone="amber">
       <div class="stage">
         <p class="kicker">Before we open any repository · Follow along</p>
-        <h2>Start from your own isolated copy</h2>
+        <h2>Start from your own <em>isolated copy</em></h2>
         <ol class="setup-steps">
           <li><small>01 · Two files</small><strong>Your bundle and its manifest</strong><p><code>starter.bundle</code> or <code>guided.bundle</code>, plus the matching <code>manifest.json</code> from the workshop organizer.</p></li>
           <li><small>02 · One block</small><strong>Participant Guide, section 4</strong><p>Run the Bash or PowerShell block. It checks the bundle ref and SHA, removes <code>origin</code> and creates <code>fix/ph42-my-attempt</code>.</p></li>
@@ -41,7 +41,7 @@
       <!-- speaker:follow-along -->
     </section>
 
-    <section id="trust" class="frame statement" data-act="open">
+    <section id="trust" class="frame statement" data-act="open" data-tone="amber">
       <div class="stage">
         <p class="kicker">Chat vote · Northstar Industries</p>
         <h2>Two approvers. One budget. <em>How many should succeed?</em></h2>
@@ -51,7 +51,7 @@
       <!-- speaker:trust -->
     </section>
 
-    <section id="incident" class="frame" data-act="open">
+    <section id="incident" class="frame" data-act="open" data-tone="crimson">
       <div class="stage">
         <p class="provenance" data-kind="prepared">Prepared capture · starter rehearsal</p>
         <h2>Monday, 09:02. <em>The system said yes twice.</em></h2>
@@ -61,39 +61,39 @@
       <!-- speaker:incident -->
     </section>
 
-    <section id="trust-pyramid" class="frame" data-act="frame">
+    <section id="trust-pyramid" class="frame" data-act="frame" data-tone="blue">
       <div class="stage">
         <p class="kicker">Why nobody noticed · adapted from Lauren Tan</p>
-        <h2>Every check was green</h2>
+        <h2>Every check was <em>green</em></h2>
         <figure class="figure"><!-- diagram:trust-pyramid --></figure>
         <p class="footnote"><a href="https://ai.engineer/talks/O_zcc6Xl12g-all-code-is-slop-except-mine">Lauren Tan · All Code Is Slop (Except Mine)</a> · five-layer workshop adaptation</p>
       </div>
       <!-- speaker:trust-pyramid -->
     </section>
 
-    <section id="procurement-hub" class="frame" data-act="frame">
+    <section id="procurement-hub" class="frame" data-act="frame" data-tone="amber">
       <div class="stage">
-        <div class="title-row"><div><p class="kicker">PH Lead · the acceptance contract</p><h2>The rule the code broke</h2></div><figure class="face engineering-lead"><!-- avatar:engineering-lead --><figcaption>PH Lead</figcaption></figure></div>
+        <div class="title-row"><div><p class="kicker">PH Lead · the acceptance contract</p><h2>The rule the code <em>broke</em></h2></div><figure class="face engineering-lead"><!-- avatar:engineering-lead --><figcaption>PH Lead</figcaption></figure></div>
         <p class="equation">available = allocated − committed <span>never below zero · every commitment counted once</span></p>
-        <figure class="figure short"><!-- diagram:approval-states --></figure>
+        <figure class="figure short"><!-- diagram:approval-states-dark --></figure>
       </div>
       <!-- speaker:procurement-hub -->
     </section>
 
-    <section id="boundaries" class="frame" data-act="frame">
+    <section id="boundaries" class="frame" data-act="frame" data-tone="blue">
       <div class="stage">
         <p class="kicker">Where to look</p>
-        <h2>Where the money is written</h2>
-        <figure class="figure"><!-- diagram:system-map --></figure>
+        <h2>Where the money is <em>written</em></h2>
+        <figure class="figure"><!-- diagram:system-map-dark --></figure>
         <p class="callout fragment"><code>bun run verify:architecture</code> proves ESLint rejects forbidden imports between the domain, application, infrastructure and UI layers.</p>
       </div>
       <!-- speaker:boundaries -->
     </section>
 
-    <section id="live-demo" class="frame demo-runway dark" data-act="demo" data-demo-station="01" data-demo-label="Create the team">
+    <section id="live-demo" class="frame demo-runway" data-act="demo" data-tone="amber" data-demo-station="01" data-demo-label="Create the team">
       <div class="stage">
         <p class="kicker">Live demo starts now · 11:11–11:45 BRT</p>
-        <h2>Assemble the team</h2>
+        <h2>Assemble the <em>team</em></h2>
         <figure class="figure timeline"><!-- diagram:demo-timeline --></figure>
         <div class="runway-row">
           <div class="roster" aria-label="Bots created on stage">
@@ -115,10 +115,10 @@
       <!-- speaker:live-demo -->
     </section>
 
-    <section id="reproduce" class="frame evidence snapshot" data-act="demo" data-demo-station="02" data-demo-label="Kickoff and RED">
+    <section id="reproduce" class="frame evidence snapshot" data-act="demo" data-tone="crimson" data-demo-station="02" data-demo-label="Kickoff and RED">
       <div class="stage">
         <p class="provenance" data-kind="historical">Historical · rehearsal run of the starter</p>
-        <h2>Make it fail on purpose</h2>
+        <h2>Make it fail <em>on purpose</em></h2>
         <dl class="metrics"><div><dt>200 + 200</dt><dd>Two approvals returned</dd></div><div><dt>$14,000</dt><dd>Two commitments posted</dd></div><div><dt>−$4,000</dt><dd>Available in Engineering</dd></div></dl>
         <figure class="overrun-chart">
           <figcaption>Allocated budget · $10,000</figcaption>
@@ -129,7 +129,7 @@
       <!-- speaker:reproduce -->
     </section>
 
-    <section id="hypothesis" class="frame" data-act="demo" data-demo-station="03" data-demo-label="Room hypothesis">
+    <section id="hypothesis" class="frame" data-act="demo" data-tone="amber" data-demo-station="03" data-demo-label="Room hypothesis">
       <div class="stage">
         <p class="kicker">Your turn · before any code</p>
         <h2>Where do the two approvals <em>collide?</em></h2>
@@ -147,27 +147,27 @@
       <!-- speaker:hypothesis -->
     </section>
 
-    <section id="race" class="frame" data-act="demo" data-demo-station="04" data-demo-label="Compare and patch">
+    <section id="race" class="frame" data-act="demo" data-tone="crimson" data-demo-station="04" data-demo-label="Compare and patch">
       <div class="stage">
         <p class="kicker">Authorized technical comparison · starter path</p>
-        <h2>Two reads of the same $10,000</h2>
+        <h2>Two reads of the same <em>$10,000</em></h2>
         <figure class="figure tall"><!-- diagram:race-starter --></figure>
       </div>
       <!-- speaker:race -->
     </section>
 
-    <section id="runtime" class="frame" data-act="demo" data-demo-station="04" data-demo-label="Compare and patch">
+    <section id="runtime" class="frame" data-act="demo" data-tone="emerald" data-demo-station="04" data-demo-label="Compare and patch">
       <div class="stage">
-        <div class="title-row"><div><p class="kicker">Authorized technical comparison · reference design</p><h2>One row, one decision at a time</h2></div><figure class="face typescript-fde"><!-- avatar:typescript-fde --><figcaption>PH Engineer</figcaption></figure></div>
+        <div class="title-row"><div><p class="kicker">Authorized technical comparison · reference design</p><h2>One row, <em>one decision at a time</em></h2></div><figure class="face typescript-fde"><!-- avatar:typescript-fde --><figcaption>PH Engineer</figcaption></figure></div>
         <figure class="figure tall"><!-- diagram:race-locked --></figure>
       </div>
       <!-- speaker:runtime -->
     </section>
 
-    <section id="agent-loop" class="frame loop" data-act="demo" data-demo-station="04" data-demo-label="Compare and patch">
+    <section id="agent-loop" class="frame loop" data-act="demo" data-tone="emerald" data-demo-station="04" data-demo-label="Compare and patch">
       <div class="stage">
-        <p class="kicker">PH Engineer · the smallest change that holds</p><h2>Read the budget under the lock</h2>
-        <div class="loop-layout"><div class="source-panel"><small>postgres-requests.ts · decide()</small><pre><code>.from(costCenters)
+        <p class="kicker">PH Engineer · the smallest change that holds</p><h2>Read the budget <em>under the lock</em></h2>
+        <div class="loop-layout"><div class="source-panel"><small><i aria-hidden="true"></i>postgres-requests.ts · decide()</small><pre><code>.from(costCenters)
 .where(and(eq(costCenters.tenantId, actor.tenantId),
            eq(costCenters.id, record.costCenterId)))
 .limit(1)
@@ -179,30 +179,30 @@
       <!-- speaker:agent-loop -->
     </section>
 
-    <section id="verify-live" class="frame evidence" data-act="demo" data-demo-station="05" data-demo-label="Independent verification">
+    <section id="verify-live" class="frame evidence" data-act="demo" data-tone="emerald" data-demo-station="05" data-demo-label="Independent verification">
       <div class="stage">
         <p class="provenance" data-kind="expected">Expected observations · confirm in the terminal before announcing</p>
-        <div class="title-row"><h2>Trust, but verify the same commit</h2><div class="verification-role"><figure class="face qa-engineer"><!-- avatar:qa-engineer --><figcaption>PH Quality</figcaption></figure><figure class="face harness-engineer"><!-- avatar:harness-engineer --><figcaption>PH Security</figcaption></figure></div></div>
+        <div class="title-row"><h2>Trust, but verify <em>the same commit</em></h2><div class="verification-role"><figure class="face qa-engineer"><!-- avatar:qa-engineer --><figcaption>PH Quality</figcaption></figure><figure class="face harness-engineer"><!-- avatar:harness-engineer --><figcaption>PH Security</figcaption></figure></div></div>
         <pre class="command"><code>bun run ph42:reproduce --isolated</code></pre>
         <figure class="figure"><!-- diagram:receipts --></figure>
       </div>
       <!-- speaker:verify-live -->
     </section>
 
-    <section id="run-harness" class="frame" data-act="demo" data-demo-station="06" data-demo-label="Evidence and draft PR">
+    <section id="run-harness" class="frame" data-act="demo" data-tone="emerald" data-demo-station="06" data-demo-label="Evidence and draft PR">
       <div class="stage">
         <p class="kicker">PH Platform · what just happened</p>
-        <h2>Five roles, one commit, one human decision</h2>
-        <figure class="figure mid"><!-- diagram:bot-team --></figure>
+        <h2>Five roles, one commit, <em>one human decision</em></h2>
+        <figure class="figure mid"><!-- diagram:bot-team-dark --></figure>
         <p class="demo-complete"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Demo complete · the review is yours next</p>
       </div>
       <!-- speaker:run-harness -->
     </section>
 
-    <section id="review" class="frame" data-act="evidence">
+    <section id="review" class="frame" data-act="evidence" data-tone="amber">
       <div class="stage">
         <p class="provenance" data-kind="exercise">Exercise · mixed revisions from two recorded runs</p>
-        <h2>Would you merge this?</h2>
+        <h2>Would you <em>merge this?</em></h2>
         <dl class="packet"><div><dt>Pull request candidate</dt><dd><code>…bed</code></dd></div><div><dt>Budget and audit run</dt><dd><code>…bed</code> · pass</dd></div><div><dt>Attached security run</dt><dd><code>…f4e</code> · pass</dd></div></dl>
         <div class="vote-row"><p class="question-line">Approve or hold? Name the evidence you would ask for.</p><div class="countdown" data-countdown="30"></div></div>
         <div class="review-note"><div class="presenter"><img src="./assets/glaucia-lemos.jpg" alt="" width="64" height="64"><div><strong>Glaucia Lemos</strong><span>Human Reviewer</span></div></div><strong class="fragment verdict">Hold · re-run security on candidate 6ba0bed.</strong></div>
@@ -210,27 +210,27 @@
       <!-- speaker:review -->
     </section>
 
-    <section id="optional-extension" class="frame" data-act="evidence">
+    <section id="optional-extension" class="frame" data-act="evidence" data-tone="violet">
       <div class="stage">
         <p class="provenance" data-kind="prepared">Prepared · TLA+ / TLC model run on 6ba0bed</p>
-        <h2>Can any ordering break it?</h2>
+        <h2>Can any ordering <em>break it?</em></h2>
         <figure class="figure"><!-- diagram:counterexample --></figure>
         <p class="evidence-note">The model checks the protocol; the PostgreSQL run checks our implementation of it.</p>
       </div>
       <!-- speaker:optional-extension -->
     </section>
 
-    <section id="your-path" class="frame" data-act="close">
+    <section id="your-path" class="frame" data-act="close" data-tone="emerald">
       <div class="stage">
         <p class="kicker">After the session · your own candidate</p>
-        <h2>Do it on your own copy</h2>
-        <figure class="figure"><!-- diagram:your-path --></figure>
+        <h2>Do it on <em>your own copy</em></h2>
+        <figure class="figure"><!-- diagram:your-path-dark --></figure>
         <p class="footnote">Profiles are names, not branches: <code>--slice starter</code> expects the failure, <code>--slice solution</code> checks your commit. The reference edition is shared only after the exercise, with organizer authorization.</p>
       </div>
       <!-- speaker:your-path -->
     </section>
 
-    <section id="takeaways" class="frame" data-act="close">
+    <section id="takeaways" class="frame" data-act="close" data-tone="blue">
       <div class="stage">
         <p class="kicker">Take home · enterprise starter kit</p>
         <h2>Build environments that <em>prove</em></h2>
@@ -240,7 +240,7 @@
       <!-- speaker:takeaways -->
     </section>
 
-    <section id="questions" class="frame cover dark" data-act="close">
+    <section id="questions" class="frame cover" data-act="close" data-tone="amber">
       <div class="stage">
         <div class="cover-layout"><div>
         <p class="kicker">Questions · handoff to Debbie O’Brien at 12:00 BRT</p><h2>What would you ask for <em>before you merge?</em></h2>
