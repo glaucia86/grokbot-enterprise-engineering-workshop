@@ -38,7 +38,8 @@
     "browser:install": "bun --bun playwright install chromium",
     "slides:build": "bun slides/build.ts",
     "slides:preview": "bun run slides:build && bun slides/serve.ts",
-    "slides:verify": "bun run slides:build && bun --bun playwright test --config slides/playwright.config.ts"
+    "slides:verify": "bun run slides:build && bun --bun playwright test --config slides/playwright.config.ts",
+    "diagrams:build": "bun docs/diagrams/build.ts --export"
   },
   "dependencies": {
     "@phosphor-icons/react": "2.1.10",
@@ -50,8 +51,9 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@fontsource/ibm-plex-mono": "5.3.0",
-    "@fontsource/ibm-plex-sans": "5.3.0",
+    "@fontsource/geist-mono": "5.3.0",
+    "@fontsource/geist-sans": "5.3.0",
+    "@fontsource/instrument-serif": "5.3.0",
     "@playwright/test": "1.62.1",
     "@tailwindcss/postcss": "4.3.5",
     "@types/bun": "1.4.5",
