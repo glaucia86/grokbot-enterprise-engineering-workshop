@@ -32,7 +32,7 @@ test("loop-runner persists state, blocks duplicate failing retries without new h
       "--stage",
       "reproduce",
       "--hypothesis",
-      "Missing row lock on cost center",
+      "Budget check reads an outdated balance",
       "--cmd",
       `${process.execPath} -e "process.exit(1)"`,
     );
@@ -48,7 +48,7 @@ test("loop-runner persists state, blocks duplicate failing retries without new h
       "--stage",
       "reproduce",
       "--hypothesis",
-      "Missing row lock on cost center",
+      "Budget check reads an outdated balance",
       "--cmd",
       `${process.execPath} -e "process.exit(1)"`,
     );

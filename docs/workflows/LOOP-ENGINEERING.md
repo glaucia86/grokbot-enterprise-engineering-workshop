@@ -43,7 +43,7 @@ Every non-trivial investigation or vertical slice executes through these explici
 bun engineering/loop-runner.ts init --run-id ph42-demo --issue PH-42 --max-iterations 3 --max-consecutive-failures 2 --time-budget-seconds 900
 
 # 2. Record a hypothesis and execute a bounded verification command
-bun run loop:run -- --run-id ph42-demo --stage reproduce --hypothesis "Concurrent approvals read stale committed_budget_minor without row lock" --cmd "bun run ph42:reproduce"
+bun run loop:run -- --run-id ph42-demo --stage reproduce --hypothesis "Replace with your own root-cause hypothesis" --cmd "bun run ph42:reproduce"
 
 # 3. Inspect persisted loop state and resume handoff (usable in a fresh context window)
 bun run loop:status -- --run-id ph42-demo

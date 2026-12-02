@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { parseArgs } from "node:util";
+import { applyParticipantEdits, findBrokenLinks, findSpoilers, readEdition } from "./participant-edition";
 import { git, root, runIdPattern, writeManifest } from "./runtime";
 
 type Edition = "starter" | "guided" | "solution";
@@ -34,6 +35,14 @@ const excludedFromParticipant = [
   /^docs\/assessment\//,
   /^doc-specs\/handoffs\//,
   /^doc-specs\/adr\//,
+  /^docs\/diagrams\//,
+  /^docs\/governance\//,
+  /^docs\/experience\//,
+  /^docs\/architecture\/(VERTICAL-SLICES|SKILL-INVENTORY|REQUIREMENTS-TRACEABILITY)\.md$/,
+  /^engineering\/(package-workshop|participant-edition)\.ts$/,
+  /^engineering\/tests\/participant-edition\.test\.ts$/,
+  /^\.diagram-design$/,
+  /^doc-specs\/08-online-workshop\.md$/,
 ];
 
 function invokeGit(cwd: string, args: string[], input?: Uint8Array, env?: NodeJS.ProcessEnv) {
@@ -108,6 +117,13 @@ async function verifyNoStarterSpoilers(directory: string) {
   if (repoImpl.includes('.for("update")') || repoImpl.includes("decisionIdempotencyKeys")) {
     throw new Error("Starter postgres-requests.ts unexpectedly contains solution locking or idempotency code.");
   }
+  const files = await readEdition(directory);
+  const progressiveHints = "GUIDED-WORKSHEET.md";
+  const spoilers = findSpoilers(new Map([...files].filter(([path]) => path !== progressiveHints)));
+  if (spoilers.length) throw new Error("Spoiler terms in participant edition:\n" + spoilers.join("\n"));
+  const present = new Set([...new Bun.Glob("**/*").scanSync({ cwd: directory, dot: true, onlyFiles: false })].map((path) => path.replaceAll("\\", "/")));
+  const links = findBrokenLinks(files, (path) => present.has(path));
+  if (links.length) throw new Error("Broken links in participant edition:\n" + links.join("\n"));
 }
 
 async function packageEdition(edition: Edition, output: string, revision: string, date: string) {
@@ -125,6 +141,7 @@ async function packageEdition(edition: Edition, output: string, revision: string
 
     if (edition === "starter" || edition === "guided") {
       await applyStarterOverlay(directory);
+      await applyParticipantEdits(directory);
       if (edition === "guided") {
         await writeFile(
           join(directory, "GUIDED-WORKSHEET.md"),
