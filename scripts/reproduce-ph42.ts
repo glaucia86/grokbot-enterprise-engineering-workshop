@@ -1,11 +1,10 @@
 import postgres from "postgres";
 import { isLabEnabled, labConnectionString } from "../src/server/db/lab-config";
 import { labOrigin } from "./lab-origin";
+import { ALLOCATED_MINOR, classifyPh42Observation, PH42_SOURCE, REQUEST_AMOUNT_MINOR, violatedInvariants, type BudgetSnapshot } from "./ph42-evidence";
 
 const NORTHSTAR_TENANT_ID = "10000000-0000-4000-8000-000000000001";
 const CC_ENG_01_ID = "30000000-0000-4000-8000-000000000001";
-const ALLOCATED_MINOR = 1_000_000;
-const REQUEST_AMOUNT_MINOR = 700_000;
 
 type ApiCallResult = {
   status: number;
@@ -42,18 +41,6 @@ async function login(origin: string, identity: string): Promise<string> {
   return cookie;
 }
 
-type BudgetSnapshot = {
-  costCenterId: string;
-  costCenterCode: string;
-  allocatedBudgetMinor: number;
-  committedBudgetMinor: number;
-  availableBudgetMinor: number;
-  commitmentsCount: number;
-  commitmentsSumMinor: number;
-  approvedRequestCount: number;
-  approvedAuditCount: number;
-};
-
 async function readSnapshot(db: postgres.Sql, costCenterId: string, requestIds: string[]): Promise<BudgetSnapshot> {
   const [center] = await db<{
     id: string;
@@ -70,10 +57,11 @@ async function readSnapshot(db: postgres.Sql, costCenterId: string, requestIds: 
     from financial_commitments
     where cost_center_id = ${costCenterId}
   `;
-  const [requests] = await db<{ approved: number }[]>`
-    select count(*)::int as approved
+  const requests = await db<{ id: string; status: string }[]>`
+    select id, status
     from purchase_requests
-    where id = any(${requestIds}::uuid[]) and status = 'APPROVED'
+    where id = any(${requestIds}::uuid[])
+    order by id
   `;
   const [audits] = await db<{ approved: number }[]>`
     select count(*)::int as approved
@@ -90,8 +78,9 @@ async function readSnapshot(db: postgres.Sql, costCenterId: string, requestIds: 
     availableBudgetMinor: allocatedBudgetMinor - committedBudgetMinor,
     commitmentsCount: commitments.count,
     commitmentsSumMinor: Number(commitments.total),
-    approvedRequestCount: requests.approved,
+    approvedRequestCount: requests.filter(({ status }) => status === "APPROVED").length,
     approvedAuditCount: audits.approved,
+    requests,
   };
 }
 
@@ -109,6 +98,7 @@ async function main() {
 
   let costCenterId = CC_ENG_01_ID;
   let costCenterCode = "CC-ENG-01";
+  let isolatedScenarioStarted = false;
 
   try {
     const health = await apiCall(origin, "/api/health");
@@ -120,6 +110,7 @@ async function main() {
       const suffix = crypto.randomUUID().slice(0, 8).toUpperCase();
       costCenterId = crypto.randomUUID();
       costCenterCode = `CC-PH42-${suffix}`;
+      isolatedScenarioStarted = true;
       await db`
         insert into cost_centers (id, tenant_id, code, name, currency, allocated_budget_minor, committed_budget_minor)
         values (${costCenterId}, ${NORTHSTAR_TENANT_ID}, ${costCenterCode}, 'PH-42 Isolated Budget Scenario', 'USD', ${ALLOCATED_MINOR}, 0)
@@ -187,7 +178,7 @@ async function main() {
     const before = await readSnapshot(db, costCenterId, [idA, idB]);
     const barrier = `ph42-${crypto.randomUUID().slice(0, 12)}:2`;
 
-    const [decisionA, decisionB] = await Promise.all([
+    const [resultA, resultB] = await Promise.allSettled([
       apiCall(origin, `/api/purchase-requests/${idA}/decision`, {
         headers: {
           Cookie: approver1Cookie,
@@ -205,6 +196,10 @@ async function main() {
         body: { decision: "APPROVE", reason: "Approved for Q4 CI capacity" },
       }),
     ]);
+    if (resultA.status !== "fulfilled" || resultB.status !== "fulfilled") {
+      throw new Error("Approval HTTP requests failed or timed out.");
+    }
+    const [decisionA, decisionB] = [resultA.value, resultB.value];
 
     const after = await readSnapshot(db, costCenterId, [idA, idB]);
 
@@ -212,60 +207,21 @@ async function main() {
       {
         requestId: idA,
         httpStatus: decisionA.status,
-        requestStatus: decisionA.body?.status ?? null,
+        requestStatus: decisionA.body?.id === idA ? decisionA.body.status ?? null : null,
         errorCode: (decisionA.body?.error as { code?: string } | undefined)?.code ?? null,
       },
       {
         requestId: idB,
         httpStatus: decisionB.status,
-        requestStatus: decisionB.body?.status ?? null,
+        requestStatus: decisionB.body?.id === idB ? decisionB.body.status ?? null : null,
         errorCode: (decisionB.body?.error as { code?: string } | undefined)?.code ?? null,
       },
     ];
 
-    const violatedInvariants: string[] = [];
-    if (after.committedBudgetMinor > after.allocatedBudgetMinor || after.committedBudgetMinor !== after.commitmentsSumMinor) {
-      violatedInvariants.push("INV-01");
-    }
-    if (after.availableBudgetMinor < 0) {
-      violatedInvariants.push("INV-02");
-    }
-    if (after.approvedAuditCount !== after.approvedRequestCount) {
-      violatedInvariants.push("INV-08");
-    }
-    if (after.commitmentsCount !== after.approvedRequestCount) {
-      violatedInvariants.push("INV-09");
-    }
-
-    const sortedStatuses = responses.map((r) => r.httpStatus).sort((a, b) => a - b);
-    const loserError = responses.find((r) => r.httpStatus === 409)?.errorCode;
-    const passed =
-      violatedInvariants.length === 0 &&
-      sortedStatuses[0] === 200 &&
-      sortedStatuses[1] === 409 &&
-      loserError === "INSUFFICIENT_BUDGET" &&
-      after.committedBudgetMinor === REQUEST_AMOUNT_MINOR &&
-      after.availableBudgetMinor === ALLOCATED_MINOR - REQUEST_AMOUNT_MINOR &&
-      after.commitmentsCount === 1 &&
-      after.approvedRequestCount === 1 &&
-      after.approvedAuditCount === 1;
-
-    const report = {
-      source: "live-loopback-ph42",
-      scenario: "Concurrent approval of two $7,000 requests against a $10,000 cost center budget",
-      status: passed ? "pass" : "fail",
-      violatedInvariants,
-      httpStatuses: sortedStatuses,
-      responses,
-      before,
-      after,
-    };
-
-    console.log(JSON.stringify(report, null, 2));
-    if (!passed) process.exitCode = 1;
+    return { source: PH42_SOURCE, before, after, responses };
   } finally {
-    if (isolated) {
-      await db.begin(async (sql) => {
+    try {
+      if (isolatedScenarioStarted) await db.begin(async (sql) => {
         const [{ exists: hasDecisionKeys }] = await sql<{ exists: boolean }[]>`
           select to_regclass('public.decision_idempotency_keys') is not null as exists
         `;
@@ -282,21 +238,27 @@ async function main() {
         `;
         await sql`delete from purchase_requests where cost_center_id = ${costCenterId}`;
         await sql`delete from cost_centers where id = ${costCenterId}`;
-      }).catch(() => {});
+      });
+    } finally {
+      await db.end({ timeout: 3 });
     }
-    await db.end({ timeout: 3 });
   }
 }
 
 try {
-  await main();
-} catch (error) {
-  console.log(
-    JSON.stringify({
-      source: "live-loopback-ph42",
-      status: "blocked",
-      message: error instanceof Error ? error.message : "Unable to run PH-42 reproduction.",
-    }),
-  );
+  const observation = await main();
+  const outcome = classifyPh42Observation(observation);
+  const status = outcome === "serialized" ? "pass" : outcome === "blocked" ? "blocked" : "fail";
+  console.log(JSON.stringify({
+    ...observation,
+    scenario: "Concurrent approval of two $7,000 requests against a $10,000 cost center budget",
+    status,
+    outcome,
+    violatedInvariants: violatedInvariants(observation.after),
+    httpStatuses: observation.responses.map(({ httpStatus }) => httpStatus).sort((a, b) => a - b),
+  }, null, 2));
+  process.exitCode = { pass: 0, fail: 1, blocked: 2 }[status];
+} catch {
+  console.log(JSON.stringify({ source: PH42_SOURCE, status: "blocked", message: "PH-42 setup, HTTP requests, database observation, or cleanup failed." }));
   process.exitCode = 2;
 }

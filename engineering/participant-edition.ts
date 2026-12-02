@@ -62,17 +62,41 @@ export async function applyParticipantEdits(directory: string) {
   const source = await Bun.file(repository).text();
   const neutral = source.replace(/^[ \t]*\/\/ Intentional PH-42 starter defect.*\r?\n[ \t]*\/\/ or database CHECK.*\r?\n/m, "");
   if (neutral === source) throw new Error("The starter comment in postgres-requests.ts no longer matches.");
-  await writeFile(repository, moveLabBarrierBeforeBudgetRead(neutral));
+  await writeFile(repository, instrumentParticipantApproval(neutral));
+
+  const route = join(directory, "src/app/api/purchase-requests/[id]/decision/route.ts");
+  const routeSource = await Bun.file(route).text();
+  const option = "      labSyncBarrier,\n";
+  if (!routeSource.includes(option)) throw new Error("The starter decision route no longer matches.");
+  await writeFile(route, routeSource.replace(option, option + "      labSyncSignal: request.signal,\n"));
 }
 
-export function moveLabBarrierBeforeBudgetRead(source: string) {
-  const barrier = /\r?\n[ \t]*await waitForLabSyncBarrier\(options\.labSyncBarrier\);\r?\n/;
-  const anchor = 'if (record.status !== "PENDING") return { kind: "invalid-transition" };\n';
-  const withoutBarrier = source.replace(barrier, "");
-  if (withoutBarrier === source || !withoutBarrier.includes(anchor)) {
+export function instrumentParticipantApproval(source: string) {
+  const decide = '  async decide(actor, id, input, options) {';
+  const begin = '    return getLabDatabase().transaction(async (transaction) => {\n';
+  const end = '    }, { isolationLevel: "read committed" });';
+  const barrier = '        await waitForLabSyncBarrier(options.labSyncBarrier);\n\n';
+  const checkpoint = '      if (!center) return { kind: "not-found" };\n';
+  const decisionStart = source.indexOf(decide);
+  const bodyStart = source.indexOf(begin, decisionStart) + begin.length;
+  const bodyEnd = source.indexOf(end, bodyStart);
+  const body = source.slice(bodyStart, bodyEnd);
+  if (decisionStart < 0 || bodyStart < begin.length || bodyEnd < 0 || !body.includes(barrier) || !body.includes(checkpoint)) {
     throw new Error("The starter lab barrier in postgres-requests.ts no longer matches.");
   }
-  return withoutBarrier.replace(anchor, anchor + "\n      await waitForLabSyncBarrier(options.labSyncBarrier);\n");
+  const instrumented = body.replace(barrier, "")
+    .replace(checkpoint, checkpoint + "      await afterBudgetRead?.();\n")
+    .replace(/^(?= {6})/gm, "  ");
+  return source.slice(0, bodyStart - begin.length)
+    .replace("import { waitForLabSyncBarrier }", "import { withLabSyncParticipant }")
+    .replace("import type { PurchaseRequestRepository }", "import type { DecisionResult, PurchaseRequestRepository }") +
+    "    return getLabDatabase().transaction((transaction) => withLabSyncParticipant<DecisionResult>(\n" +
+    "      input.decision === \"APPROVE\" ? options.labSyncBarrier : undefined,\n" +
+    "      actor.tenantId,\n" +
+    "      async () => (await transaction.execute<{ pid: number }>(sql`select pg_backend_pid() as pid`))[0].pid,\n" +
+    "      options.labSyncSignal,\n      async (afterBudgetRead) => {\n" +
+    instrumented + "      },\n    ), { isolationLevel: \"read committed\" });" +
+    source.slice(bodyEnd + end.length);
 }
 
 export function findSpoilers(files: Map<string, string>) {

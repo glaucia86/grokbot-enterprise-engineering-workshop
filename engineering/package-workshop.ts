@@ -10,7 +10,6 @@ type Edition = "starter" | "guided" | "solution";
 const starterBaselineSha = "53779711493e9c36a7a26adaf47d0163e6beb2cf";
 
 const starterOverlayFromBaseline = [
-  "src/server/db/lab-sync-barrier.ts",
   "src/server/db/schema.ts",
   "src/modules/procurement/infrastructure/postgres-requests.ts",
   "src/app/api/purchase-requests/[id]/decision/route.ts",
@@ -27,7 +26,7 @@ const solutionOnlyPaths = new Set([
   "tests/integration/approval-migration.test.ts",
 ]);
 
-const authoringOnly = [/^release\//, /^\.agents\//, /^\.scratch\//];
+const authoringOnly = [/^release\//, /^\.agents\//, /^\.scratch\//, /\/ph42-participant-sync\.test\.ts$/];
 
 const excludedFromParticipant = [
   ...authoringOnly,
@@ -72,6 +71,7 @@ function selectPaths(edition: Edition, revision: string): string[] {
     if (path === "README.md") return false; // replaced by edition-specific README
     if (edition !== "solution" && solutionOnlyPaths.has(path)) return false;
     if (edition !== "solution" && excludedFromParticipant.some((pattern) => pattern.test(path))) return false;
+    if (edition === "solution" && path === "src/server/db/lab-sync-barrier.ts") return false;
     if (edition === "solution" && authoringOnly.some((pattern) => pattern.test(path))) return false;
     return true;
   });

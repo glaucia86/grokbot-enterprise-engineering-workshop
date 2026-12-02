@@ -8,7 +8,7 @@ const next = "node_modules/next/dist/bin/next";
 const stageIds = ["launch", "doctor", "drive", "evidence", "cleanup"] as const;
 type StageId = typeof stageIds[number];
 type StageStatus = "pass" | "fail" | "blocked" | "not-run";
-type Command = { command: string[]; expectedExitCode: number; exitCode: number | null; artifactPath: string };
+type Command = { command: string[]; expectedExitCode: number; exitCode: number | null; artifactPath: string; signal?: string };
 type Stage = {
   id: StageId;
   status: StageStatus;
@@ -244,15 +244,16 @@ class LabRun {
     };
   }
 
-  async command(command: string[], name: string, seconds: number, expected = 0, status: "blocked" | "fail" = "blocked") {
+  async command(command: string[], name: string, seconds: number, expected = 0, status: "blocked" | "fail" | "observe" = "blocked") {
     const output = join(this.path, name + ".log");
     const entry: Command = { command, expectedExitCode: expected, exitCode: null, artifactPath: relativePath(output) };
     this.activeStage.commands.push(entry);
     const signal = this.activeStage.id === "cleanup" ? undefined : this.signal;
     const child = await spawnLogged(command, output, { env: this.env, timeout: seconds * 1_000, signal });
     entry.exitCode = await child.exited;
+    if (child.signalCode) entry.signal = String(child.signalCode);
     if (signal?.aborted) throw new LabError("Run interrupted.");
-    if (entry.exitCode !== expected) throw new LabError(name + " exited " + entry.exitCode + ".", status);
+    if (status !== "observe" && entry.exitCode !== expected) throw new LabError(name + " exited " + entry.exitCode + ".", status);
     return output;
   }
 
@@ -373,19 +374,29 @@ class LabRun {
     }
 
     const expectFailure = this.slice === "starter" || this.slice === "VS-04";
+    this.report.observations = observations;
     const ph42Log = await this.command(
       [bun, "scripts/reproduce-ph42.ts", "--isolated"],
       "ph42-observation",
       35,
       expectFailure ? 1 : 0,
-      "fail",
+      "observe",
     );
+    const result = this.activeStage.commands.at(-1)!;
+    if (result.signal) throw new LabError("PH-42 observation was interrupted or timed out.");
     const ph42Text = await Bun.file(ph42Log).text();
     const jsonStart = ph42Text.indexOf("{");
-    if (jsonStart >= 0) {
+    try {
+      if (jsonStart < 0) throw new Error("No PH-42 observation");
       observations.ph42Approval = JSON.parse(ph42Text.slice(jsonStart)) as Record<string, unknown>;
+    } catch {
+      throw new LabError("PH-42 produced no valid JSON evidence.", "fail");
     }
-    this.report.observations = observations;
+    const { verifyPh42Observation } = await import("../scripts/ph42-evidence");
+    const status = verifyPh42Observation(observations.ph42Approval, result.exitCode, expectFailure);
+    if (status !== "pass") {
+      throw new LabError(`PH-42 evidence ${status} with exit ${result.exitCode}. See the PH-42 observation.`, status);
+    }
   }
 
   async cleanup() {
