@@ -17,20 +17,9 @@ Enterprise agentic workflows succeed when teams separate deterministic execution
 
 ## 2. Dependency Graph (DAG)
 
-```mermaid
-flowchart TD
-  S01[VS-01: Audit, Traceability & Specs] --> S02[VS-02: Vitest & Enforceable Boundaries]
-  S02 --> S03[VS-03: Cost Centers, Budgets & Starter Defect]
-  S03 --> S04[VS-04: Verification Harness & 8 Feature Maps]
-  S03 --> S05[VS-05: Loop Engine & Agent Role Protocol]
-  S04 --> S06[VS-06: ACID Reference Fix & Security/Concurrency Suites]
-  S05 --> S06
-  S06 --> S07[VS-07: Property-Based & TLA+/TLC Formal Verification]
-  S06 --> S08[VS-08: Independent Review, Multi-Job CI & Governance]
-  S07 --> S08
-  S08 --> S09[VS-09: Starter, Guided, Solution Branches & Checkpoints]
-  S09 --> S10[VS-10: Guides, Starter Kit, Slides & Clean Rehearsal]
-```
+![Dependency graph of the vertical slices](../diagrams/svg/slice-dag.svg)
+
+VS-09 and VS-10 are drawn as one node. Source: `docs/diagrams/slice-dag.html` (`bun run diagrams:build`).
 
 ---
 

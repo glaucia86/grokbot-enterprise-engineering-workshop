@@ -35,7 +35,7 @@ const excludedFromParticipant = [
   /^docs\/assessment\//,
   /^doc-specs\/handoffs\//,
   /^doc-specs\/adr\//,
-  /^docs\/diagrams\//,
+  /^docs\/diagrams\/(?!svg\/(engineering-loop|data-model|system-map|evidence-lifecycle|your-path|approval-states)\.svg$)/,
   /^docs\/governance\//,
   /^docs\/experience\//,
   /^docs\/architecture\/(VERTICAL-SLICES|SKILL-INVENTORY|REQUIREMENTS-TRACEABILITY)\.md$/,
@@ -43,6 +43,7 @@ const excludedFromParticipant = [
   /^engineering\/tests\/participant-edition\.test\.ts$/,
   /^\.diagram-design$/,
   /^doc-specs\/08-online-workshop\.md$/,
+  /^docs\/workshop\/ph42-minimal\.patch$/,
 ];
 
 function invokeGit(cwd: string, args: string[], input?: Uint8Array, env?: NodeJS.ProcessEnv) {

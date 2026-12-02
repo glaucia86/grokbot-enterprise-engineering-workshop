@@ -1,0 +1,13 @@
+diff --git a/src/modules/procurement/infrastructure/postgres-requests.ts b/src/modules/procurement/infrastructure/postgres-requests.ts
+--- a/src/modules/procurement/infrastructure/postgres-requests.ts
++++ b/src/modules/procurement/infrastructure/postgres-requests.ts
+@@ -251,7 +251,8 @@ export const postgresRequests: PurchaseRequestRepository = {
+         })
+         .from(costCenters)
+         .where(and(eq(costCenters.tenantId, actor.tenantId), eq(costCenters.id, record.costCenterId)))
+-        .limit(1);
++        .limit(1)
++        .for("update");
+       if (!center) return { kind: "not-found" };
+ 
+       let updatedCenter = center;

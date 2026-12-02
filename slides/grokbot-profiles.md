@@ -127,3 +127,59 @@ Next owner:
 ```
 
 Quality ou Security devolve um finding no mesmo tópico com o SHA, a expectativa, a observação persistida, o comando e a evidência. Engineer confirma o recebimento e entrega outro commit com a mudança vinculada ao finding. Lead registra o novo SHA. Quality e Security abrem checkouts limpos nessa revisão, repetem o check que falhou e os gates afetados, e enviam novos manifestos a Platform. Platform mantém os resultados anteriores identificados pelo SHA original. Glau revisa o conjunto e decide o merge.
+
+## Prompt index for the stage (P1–P14)
+
+P1–P5 are the five role blocks above, in creation order (Lead, Engineer, Quality, Security, Platform). Paste each block whole into the first message of its new bot.
+
+**P6 · group rule (slide 9, first message in the new group)**
+
+```text
+Everyone: reply here in the group, not in private chats. Keep each reply under eight lines. Use PENDING for anything you have not seen measured.
+```
+
+**P7 · kickoff (slide 9)** is the "PH-42 kickoff" block above.
+
+**P8 · live RED excerpt (slide 9, after the terminal run)**
+
+```text
+Live RED on the starter, commit <starter-sha>, run just now on Glau's machine:
+exit 1 · httpStatuses [200, 200]
+before: committed 0, available 1000000
+after: committed 1400000, available -400000, commitments 2
+violatedInvariants: INV-01, INV-02
+```
+
+**P9 · Engineer task (slide 10)** — paste Participant Guide §14 unchanged, then add: `@PH Engineer state your hypothesis and the observation that would refute it first. Then propose the smallest diff for postgres-requests.ts as a unified diff.`
+
+**P10 · nudge at 11:32 (slide 13)**
+
+```text
+@PH Engineer time check: send the unified diff now, even if partial, with one sentence on the risk. I will apply and run it.
+```
+
+**P11 · Quality request (slide 14)**
+
+```text
+@PH Quality candidate <candidate-sha> on fix/ph42-live, clean worktree. ph42:reproduce --isolated just returned:
+exit 0 · httpStatuses [200, 409] INSUFFICIENT_BUDGET · committed 700000 · available 300000 · commitments 1 · approval events 1
+Compare with the acceptance contract and list anything that would invalidate this evidence.
+```
+
+**P12 · Security request (slide 14)**
+
+```text
+@PH Security same candidate <candidate-sha>. Role-revocation replay test: pass. Full test:security: 4 of 5 pass; INV-04 (same key, different payload) fails. Classify the finding and say who owns it next.
+```
+
+**P13 · Platform packet (slide 15)**
+
+```text
+@PH Platform assemble the review packet for <candidate-sha>: commands with exit codes, evidence labels (live / prepared / historical), the open INV-04 finding, and limitations. The pull request stays a local draft; no push.
+```
+
+**P14 · fallback lines (say aloud)**
+
+- Prepared patch: “The live change is still pending. I’m applying our prepared patch; it is not the bot’s output.”
+- Backup bot: “That bot is taking too long, so I’m using the backup I prepared with the same instructions.”
+- Blocked check: “This check is blocked on stage. Here is the prepared result, from commit `<sha>`, recorded on `<date>`.”
