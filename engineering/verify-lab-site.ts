@@ -1,20 +1,38 @@
 import assert from "node:assert/strict";
-import { join } from "node:path";
+import { copyFile, mkdir } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { chromium } from "@playwright/test";
 import { root } from "./runtime";
 
-const basePath = "/grokbot-enterprise-engineering-workshop/";
+const basePath = "/procurement-hub-lab/";
 const pages = ["pt-br", "es", "en"];
-const files = ["index.html", "lab.css", ...pages.map((locale) => `${locale}/index.html`)];
+const output = join(root, "artifacts/lab-site");
+const staticFiles = ["index.html", "lab.css", ...pages.map((locale) => `${locale}/index.html`)];
+for (const file of staticFiles) {
+  const destination = join(output, file);
+  await mkdir(dirname(destination), { recursive: true });
+  await copyFile(join(root, "site", file), destination);
+}
+await copyFile(join(root, "docs/media/procurement-hub.webp"), join(output, "dashboard.webp"));
+const build = await Bun.build({
+  entrypoints: [join(root, "site/copy.ts")],
+  outdir: output,
+  target: "browser",
+});
+assert(build.success, "Unable to bundle clipboard controls");
+
+const files = [...staticFiles, "copy.js", "dashboard.webp"];
+const builtFiles = [...new Bun.Glob("**/*").scanSync({ cwd: output, dot: true })]
+  .map((file) => file.replaceAll("\\", "/"));
+assert.deepEqual(builtFiles.sort(), [...files].sort());
 const routes = Object.fromEntries(files.map((file) => [basePath + file.replace(/index\.html$/, ""), file]));
-for (const file of files) assert(await Bun.file(join(root, "site", file)).exists(), `Missing site file: ${file}`);
 
 const server = Bun.serve({
   hostname: "127.0.0.1",
   port: 0,
   fetch(request) {
     const file = routes[new URL(request.url).pathname];
-    return file ? new Response(Bun.file(join(root, "site", file))) : new Response(null, { status: 404 });
+    return file ? new Response(Bun.file(join(output, file))) : new Response(null, { status: 404 });
   },
 });
 
@@ -27,6 +45,7 @@ try {
       if (response.status() >= 400) errors.push(response.url());
     });
     const site = new URL(basePath, server.url);
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: site.origin });
     const urls = Object.keys(routes).map((path) => new URL(path, site).href);
     const release = `https://github.com/glaucia86/grokbot-enterprise-engineering-workshop/releases/download/${process.env.LAB_RELEASE_TAG ?? "lab-v1.0.0"}/`;
     const commandSets: string[][] = [];
@@ -55,6 +74,17 @@ try {
       assert.equal(await page.locator(`a[href="${release}starter.bundle"]`).count(), 1);
       assert.equal(await page.locator(`a[href="${release}manifest.json"]`).count(), 1);
       commandSets.push(await page.locator("pre code").allTextContents());
+      const copyButton = page.locator(".copy-actions button").first();
+      await copyButton.focus();
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(() => Boolean(document.querySelector(".copy-actions [role=status]")?.textContent));
+      const clipboardText = await page.evaluate(() => navigator.clipboard.readText());
+      assert.equal(clipboardText.replaceAll("\r\n", "\n"), commandSets.at(-1)?.[0].trim());
+      assert(await page.locator("figure img").evaluate(async (element) => {
+        const image = element as HTMLImageElement;
+        await image.decode();
+        return image.naturalWidth > 0;
+      }));
       const hint = page.locator("details:has(#hint)");
       assert.equal(await hint.getAttribute("open"), null);
       await hint.locator("summary").focus();
@@ -65,7 +95,7 @@ try {
     assert.deepEqual(commandSets[1], commandSets[0]);
     assert.deepEqual(commandSets[2], commandSets[0]);
     assert.deepEqual(errors, []);
-    console.log("Verified the Pages subpath, three guides, command parity, keyboard navigation and mobile layout.");
+    console.log("Verified the Pages artifact, three guides, command parity, clipboard, images, keyboard navigation and mobile layout.");
   } finally {
     await browser.close();
   }

@@ -22,7 +22,7 @@
 
 Two approvers each see enough budget for a $7,000 purchase. What happens when they approve both requests at the same time against a shared $10,000 budget? Investigate that race in Procurement Hub, a synthetic purchasing app, and work from the first failing check to a pull request ready for human review. Follow the five Grok Bot roles with a coding assistant or work through the lab on your own.
 
-**Start the tutorial · [Português](https://glaucia86.github.io/grokbot-enterprise-engineering-workshop/pt-br/) · [Español](https://glaucia86.github.io/grokbot-enterprise-engineering-workshop/es/) · [English](https://glaucia86.github.io/grokbot-enterprise-engineering-workshop/en/)**
+**Start the tutorial · [Português](https://glaucia86.github.io/procurement-hub-lab/pt-br/) · [Español](https://glaucia86.github.io/procurement-hub-lab/es/) · [English](https://glaucia86.github.io/procurement-hub-lab/en/)**
 
 </div>
 
@@ -101,7 +101,7 @@ Glau runs the checks in the local lab and shares sanitized results with the bots
 **Prerequisites:** [Bun 1.4.5](https://bun.sh/), Docker Compose v2, and Git. (**No host Java required** — `verify:formal` automatically uses a pinned Docker JRE container if local `java` is absent.)
 
 1. Download `starter.bundle` and its matching `manifest.json` from [the lab release](https://github.com/glaucia86/grokbot-enterprise-engineering-workshop/releases/tag/lab-v1.0.0).
-2. Follow [the tutorial's setup step](https://glaucia86.github.io/grokbot-enterprise-engineering-workshop/en/#prepare) to clone the bundle and check the manifest commit and isolated history before creating `fix/ph42-my-attempt`.
+2. Follow [the tutorial's setup step](https://glaucia86.github.io/procurement-hub-lab/en/#prepare) to clone the bundle and check the manifest commit and isolated history before creating `fix/ph42-my-attempt`.
 3. Run the bootstrap commands from your new starter checkout.
 
 **Bash / zsh / Git Bash**
@@ -124,7 +124,7 @@ bun run lab:bootstrap
 bun run dev
 ```
 
-Run each command only if the previous one succeeded. Keep the dev server running in Terminal 1 at `http://127.0.0.1:3000` and open Terminal 2 in the same lab directory for verification. See [the tutorial's app setup](https://glaucia86.github.io/grokbot-enterprise-engineering-workshop/en/#run).
+Run each command only if the previous one succeeded. Keep the dev server running in Terminal 1 at `http://127.0.0.1:3000` and open Terminal 2 in the same lab directory for verification. See [the tutorial's app setup](https://glaucia86.github.io/procurement-hub-lab/en/#run).
 
 The selected workspace design is the default in both development and production. Open
 [`/home`](http://localhost:3000/home) for the product introduction and choose a synthetic
@@ -172,7 +172,7 @@ Expand the hints in the tutorial when you need guidance. To restart, clone the s
 
 ## Documentation & Reusable Enterprise Assets
 
-- **Hands-on lab:** [Self-guided tutorial](https://glaucia86.github.io/grokbot-enterprise-engineering-workshop/)
+- **Hands-on lab:** [Self-guided tutorial](https://glaucia86.github.io/procurement-hub-lab/)
 
 The links below are reference resources. During the exercise, use the corresponding files in your starter checkout and return here after completing your attempt.
 

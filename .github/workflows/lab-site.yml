@@ -9,6 +9,7 @@ on:
       - 'release/**'
       - 'engineering/**'
       - 'docs/workshop/**'
+      - 'docs/media/procurement-hub.webp'
       - 'doc-specs/**'
       - 'scripts/**'
       - 'src/**'
@@ -21,11 +22,6 @@ on:
       - 'bun.lock'
       - 'tsconfig.json'
   workflow_dispatch:
-    inputs:
-      publish:
-        description: Deploy the guide after verifying the public Release
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -61,39 +57,3 @@ jobs:
             ${{ env.LAB_RELEASE_DIR }}/starter.bundle
             ${{ env.LAB_RELEASE_DIR }}/manifest.json
           if-no-files-found: error
-      - name: Verify the public release before preparing Pages
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
-        run: |
-          download="https://github.com/$GITHUB_REPOSITORY/releases/download/$LAB_RELEASE_TAG"
-          curl --fail --silent --show-error --location "$download/manifest.json" --output "$RUNNER_TEMP/lab-manifest.json"
-          cmp "$LAB_RELEASE_DIR/manifest.json" "$RUNNER_TEMP/lab-manifest.json"
-          curl --fail --silent --show-error --location "$download/starter.bundle" --output "$RUNNER_TEMP/starter.bundle"
-          expected="$(bun -e 'console.log((await Bun.file(process.env.LAB_RELEASE_DIR + "/manifest.json").json()).starter.commit)')"
-          test "$(git bundle list-heads "$RUNNER_TEMP/starter.bundle")" = "$expected refs/heads/workshop/starter"
-          git clone --branch workshop/starter --single-branch --no-tags "$RUNNER_TEMP/starter.bundle" "$RUNNER_TEMP/procurement-lab"
-          test "$(git -C "$RUNNER_TEMP/procurement-lab" rev-parse HEAD)" = "$expected"
-          test "$(git -C "$RUNNER_TEMP/procurement-lab" rev-list --count HEAD)" = 1
-      - name: Prepare the GitHub Pages artifact
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
-        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
-        with:
-          path: site/
-
-  publish:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
-    needs: verify
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
-    concurrency:
-      group: github-pages
-      cancel-in-progress: false
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy the tested guide
-        id: deployment
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

@@ -34,6 +34,7 @@
     "scripts/**/*.ts",
     "engineering/**/*.ts",
     "slides/**/*.ts",
+    "site/**/*.ts",
     "tests/**/*.ts",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"

@@ -16,4 +16,4 @@ bun run browser:install
 bun run slides:verify
 ```
 
-The deck preview embeds the [speaker guide](presenter-guide.md) as Reveal notes. The build copies its listed assets, including the self-hosted Space Grotesk, Inter and Geist Mono fonts (SIL Open Font License). The self-guided lab is the site served on GitHub Pages.
+The deck preview embeds the [speaker guide](presenter-guide.md) as Reveal notes. The build copies its listed assets, including the self-hosted Space Grotesk, Inter and Geist Mono fonts (SIL Open Font License). The exercise has a [separate self-guided tutorial](https://glaucia86.github.io/procurement-hub-lab/).
