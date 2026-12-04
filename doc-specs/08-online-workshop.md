@@ -1,6 +1,6 @@
 # Release the self-guided lab
 
-The guide is served from `site/`. The **Self-guided lab** workflow verifies the guide and retains the two files for the versioned GitHub Release. Slides have a separate preview workflow.
+The **Self-guided lab** workflow verifies the tutorial in `site/` and retains the two files for the versioned GitHub Release. The [dedicated Pages repository](https://github.com/glaucia86/procurement-hub-lab) publishes the exercise from the same release tag. Slides have a separate preview workflow.
 
 ## Prepare the candidate
 
@@ -11,7 +11,7 @@ The guide is served from `site/`. The **Self-guided lab** workflow verifies the 
 
 ## Publish after review
 
-1. Dispatch **Self-guided lab** from the approved `main` commit with **publish** off, and download the resulting starter artifact. Check that the manifest's `source` is the approved commit. Review the guide, license coverage and package contents.
+1. Dispatch **Self-guided lab** from the approved `main` commit and download the resulting starter artifact. Check that the manifest's `source` is the approved commit. Review the guide, license coverage and package contents.
 2. With publication authorized, create the Release tag at that commit and attach `starter.bundle` and `manifest.json`. Those are the only downloadable lab assets. GitHub also provides its standard source archives, while the lab guide points directly to the starter bundle.
-3. Dispatch **Self-guided lab** from the same `main` commit with **publish** on. The workflow checks the public Release downloads before deploying the guide to the existing Pages environment.
+3. Dispatch **Publish exercise tutorial** in the [dedicated Pages repository](https://github.com/glaucia86/procurement-hub-lab) with the published tag. The workflow checks the public Release downloads and deploys the tested tutorial at that revision.
 4. In a signed-out session, open the Pages home, check all three languages and download both assets. Keep previous release tags and assets available so learners can finish their existing attempts.

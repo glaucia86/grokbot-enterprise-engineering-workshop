@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-copy-label="Copiar comandos" data-copied-label="Comandos copiados." data-selected-label="Comandos seleccionados. Usa Ctrl+C o ⌘C.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Investiga un incidente de aprobación de compras, verifica tu corrección y prepara un pull request a tu ritmo.">
   <title>Laboratorio autoguiado de ingeniería · Procurement Hub</title>
   <link rel="stylesheet" href="../lab.css">
+  <script type="module" src="../copy.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Ir al laboratorio</a>
@@ -32,24 +33,26 @@
     </nav>
     <section id="prepare">
       <h2>1. Prepara el entorno</h2>
+      <p class="concept">Git conserva el historial del ejercicio. Bun ejecuta el código e instala las versiones fijadas por el proyecto. Docker crea una base PostgreSQL independiente para el laboratorio.</p>
       <p>Instala <a href="https://git-scm.com/install">Git 2.40 o posterior</a>, <a href="https://github.com/oven-sh/bun/releases/tag/bun-v1.4.5">Bun 1.4.5</a> y <a href="https://docs.docker.com/compose/install/">Docker Compose v2</a>. En Windows, usa PowerShell e inicia Docker Desktop. En macOS, usa Terminal e inicia Docker Desktop. En Ubuntu, usa Bash con Docker Engine y el complemento Compose, o Docker Desktop.</p>
       <pre><code>git --version
-      bun --version
-      docker compose version
-      docker info</code></pre>
+bun --version
+docker compose version
+docker info</code></pre>
       <p>Comprueba que Bun muestra <code>1.4.5</code>, que Compose muestra <code>v2</code> y que <code>docker info</code> indica un servidor en ejecución.</p>
       <p>Descarga <a href="https://github.com/glaucia86/grokbot-enterprise-engineering-workshop/releases/download/lab-v1.0.0/starter.bundle">starter.bundle</a> y <a href="https://github.com/glaucia86/grokbot-enterprise-engineering-workshop/releases/download/lab-v1.0.0/manifest.json">manifest.json</a> de la versión <strong>lab-v1.0.0</strong> en la misma carpeta. Abre una terminal en esa carpeta. Ejecuta una línea a la vez y continúa cuando termine correctamente.</p>
       <pre><code>git clone --branch workshop/starter --single-branch --no-tags ./starter.bundle procurement-hub-lab
-      cd procurement-hub-lab
-      git rev-parse HEAD
-      git rev-list --count HEAD</code></pre>
-      <p>Compara el commit mostrado con <code>starter.commit</code> en el manifiesto. El último comando debe mostrar <code>1</code>. Si alguno de los resultados no coincide, descarga ambos archivos de la misma versión e inténtalo en otra carpeta.</p>
+cd procurement-hub-lab
+git rev-parse HEAD
+git rev-list --count HEAD</code></pre>
+      <p class="checkpoint"><strong>Comprueba el resultado antes de continuar.</strong> Compara el commit mostrado con <code>starter.commit</code> en el manifiesto. El último comando debe mostrar <code>1</code>. Si alguno de los resultados no coincide, descarga ambos archivos de la misma versión e inténtalo en otra carpeta.</p>
       <p>Una vez comprobados los resultados, crea una rama para tus cambios y elimina la referencia remota al bundle local.</p>
       <pre><code>git switch -c fix/ph42-my-attempt
-      git remote remove origin</code></pre>
+git remote remove origin</code></pre>
     </section>
     <section id="run">
       <h2>2. Ejecuta la aplicación</h2>
+      <p class="concept">Procurement Hub registra solicitudes, compromisos presupuestarios y eventos de auditoría. Las identidades de demostración permiten seguir el mismo proceso como solicitante o como responsable de la aprobación.</p>
       <p>Desde la carpeta <code>procurement-hub-lab</code>, copia la configuración local con el comando de tu terminal.</p>
       <h3>Windows PowerShell</h3>
       <pre><code>Copy-Item .env.example .env</code></pre>
@@ -57,15 +60,20 @@
       <pre><code>cp .env.example .env</code></pre>
       <p>Instala las versiones fijadas de las dependencias, inicializa la base de datos e inicia la aplicación.</p>
       <pre><code>bun install --frozen-lockfile
-      bun run lab:bootstrap
-      bun run dev</code></pre>
+bun run lab:bootstrap
+bun run dev</code></pre>
       <p>Deja esa terminal abierta. En una segunda terminal, dentro de la misma carpeta, comprueba que la aplicación y la base de datos están listas.</p>
       <pre><code>bun run lab:doctor</code></pre>
-      <p>Busca <code>"status":"pass"</code> y <code>"healthStatus":200</code>. Abre <a href="http://127.0.0.1:3000/home">la página de inicio local</a>, selecciona <strong>Northstar Requester</strong> y busca <strong>New purchase request</strong> en el panel. La interfaz está en inglés.</p>
+      <p class="checkpoint"><strong>Comprueba el resultado antes de continuar.</strong> Busca <code>"status":"pass"</code> y <code>"healthStatus":200</code>. Abre <a href="http://127.0.0.1:3000/home">la página de inicio local</a>, selecciona <strong>Northstar Requester</strong> y busca <strong>New purchase request</strong> en el panel. La interfaz está en inglés.</p>
+      <figure>
+        <img src="../dashboard.webp" alt="Panel de Procurement Hub con solicitudes, presupuesto y detalles de aprobación" loading="lazy">
+        <figcaption>El panel de demostración reúne el presupuesto del centro de costos, la cola de solicitudes y la revisión de la compra seleccionada.</figcaption>
+      </figure>
       <details><summary>Si Docker o la aplicación no se inician</summary><p>Comprueba que Docker esté activo, que <code>.env</code> esté en la carpeta del laboratorio y que los puertos locales <code>55432</code> y <code>3000</code> estén libres. Cierra cualquier laboratorio anterior antes de reintentar. Si Docker no se conecta, ejecuta <code>docker info</code> y resuelve primero el error del servidor.</p></details>
     </section>
     <section id="investigate">
       <h2>3. Investiga el incidente PH-42</h2>
+      <p class="concept">Dos aprobaciones son concurrentes cuando las decisiones están en curso al mismo tiempo. La regla que vas a comprobar es que el importe comprometido debe caber en el presupuesto del centro de costos.</p>
       <p>En PH-42, dos solicitudes de compra de US$ 7.000 comparten un presupuesto de US$ 10.000. El incidente registró US$ 14.000 en compromisos. Explica por qué ambas aprobaciones no pueden ser válidas y qué debe pasar con la otra solicitud cuando se aprueba una de ellas.</p>
       <p>En tu copia del laboratorio, lee el caso en <code>doc-specs/03-demo-issue-42.md</code>, los requisitos en <code>PRD.md</code> y el contrato de aprobación en <code>SPEC.md</code>. Anota qué regla falló y qué evidencia demostraría que el presupuesto, el estado de la solicitud y los registros de auditoría son coherentes.</p>
       <details><summary>Pista · Localiza dónde cambian los datos</summary><p id="hint">Sigue una decisión desde la aplicación hasta el adaptador de PostgreSQL. Identifica dónde la aplicación escribe la solicitud, el presupuesto del centro de costos, el compromiso y la auditoría. ¿Qué cambios deben ocurrir juntos?</p></details>
@@ -73,21 +81,22 @@
     </section>
     <section id="verify">
       <h2>4. Corrige y verifica</h2>
+      <p class="concept">Las pruebas unitarias comprueban las reglas de forma aislada. La verificación completa también comprueba lo que la aplicación guarda en PostgreSQL y lo que la persona ve en Chromium.</p>
       <p>Haz el cambio más pequeño que preserve el contrato de aprobación. Una prueba de regresión debe comprobar el resultado almacenado. Conserva las validaciones de la organización, el rol y los límites de aprobación.</p>
       <pre><code>bun run check:static
-      bun run verify:architecture
-      bun run test:unit</code></pre>
+bun run verify:architecture
+bun run test:unit</code></pre>
       <p>Instala la versión de Chromium que usan las pruebas del navegador.</p>
       <pre><code>bun run browser:install</code></pre>
       <p>Si Ubuntu informa que faltan bibliotecas del sistema, usa el siguiente comando.</p>
       <pre><code>bun run browser:install --with-deps</code></pre>
       <p>Si Git solicita tu identidad, configura el nombre y el correo para esta copia. Sustituye los valores de ejemplo por los tuyos.</p>
       <pre><code>git config --local user.name "Lab Participant"
-      git config --local user.email "participant@example.invalid"</code></pre>
+git config --local user.email "participant@example.invalid"</code></pre>
       <p>Revisa el diff. Usa <code>git add --</code> seguido de las rutas de los archivos de la corrección, incluidas posibles pruebas nuevas o migraciones. Crea el commit. El último comando no debe mostrar nada.</p>
       <pre><code>git diff --cached --stat
-      git commit -m "Fix procurement approval consistency"
-      git status --short</code></pre>
+git commit -m "Fix procurement approval consistency"
+git status --short</code></pre>
       <p>Detén el servidor de desarrollo con <kbd>Ctrl</kbd>+<kbd>C</kbd> y ejecuta la verificación completa en tu candidato. El perfil <code>solution</code> comprueba si la corrección pasa en tu copia actual del laboratorio.</p>
       <pre><code>bun run verify:all --slice solution --run-id my-first-proof</code></pre>
       <p>Abre <code>artifacts/verification/solution/my-first-proof/summary.md</code> y <code>manifest.json</code> en la misma carpeta. Comprueba que el resultado sea satisfactorio y que figuren el SHA de tu commit y <code>worktreeDirty: false</code>. Si una prueba falla, lee el primer fallo, revisa tu hipótesis y usa un nuevo identificador de ejecución.</p>
@@ -95,6 +104,7 @@
     </section>
     <section id="finish">
       <h2>5. Registra tu trabajo y cierra el laboratorio</h2>
+      <p class="concept">La evidencia vincula lo que se probó con el commit que revisará otra persona. El borrador de tu PR debe explicar cómo repetir la verificación.</p>
       <p>Usa <code>.github/pull_request_template.md</code> para preparar la descripción del PR en un archivo local. Incluye la regla afectada, tu cambio, el commit y las comprobaciones. Para cada comprobación, indica si pasó, falló, quedó bloqueada o no se ejecutó. Guarda la descripción y las evidencias sin datos sensibles en tus carpetas.</p>
       <p>Cierra la aplicación local y detén la base de datos que iniciaste durante la preparación. El comando conserva su volumen de datos para más adelante.</p>
       <pre><code>bun run lab:down</code></pre>
