@@ -26,11 +26,22 @@ const solutionOnlyPaths = new Set([
   "tests/integration/approval-migration.test.ts",
 ]);
 
-const authoringOnly = [/^release\//, /^\.agents\//, /^\.scratch\//, /\/ph42-participant-sync\.test\.ts$/];
+const authoringOnly = [
+  /^release\//,
+  /^site\//,
+  /^LICENSE-DOCS\.md$/,
+  /^\.github\/workflows\/lab-site\.yml$/,
+  /^engineering\/verify-lab-site\.ts$/,
+  /^\.agents\//,
+  /^\.scratch\//,
+  /\/ph42-participant-sync\.test\.ts$/,
+];
 
 const excludedFromParticipant = [
   ...authoringOnly,
   /^slides\//,
+  /^\.github\/workflows\/workshop-slides\.yml$/,
+  /^docs\/media\/(glaucia-lemos\.jpg|procurement-hub-overspent\.webp)$/,
   /^docs\/assessment\//,
   /^doc-specs\/handoffs\//,
   /^doc-specs\/adr\//,
@@ -127,7 +138,7 @@ async function verifyNoStarterSpoilers(directory: string) {
   if (links.length) throw new Error("Broken links in participant edition:\n" + links.join("\n"));
 }
 
-async function packageEdition(edition: Edition, output: string, revision: string, date: string) {
+async function packageEdition(edition: Edition, output: string, revision: string, date: string, selfGuided = false) {
   const branch = "workshop/" + edition;
   const directory = await mkdtemp(join(tmpdir(), `procurement-release-${edition}-`));
   try {
@@ -139,6 +150,16 @@ async function packageEdition(edition: Edition, output: string, revision: string
       await writeFile(destination, invokeGit(root, ["show", `${revision}:${path}`]));
     }
     await writeFile(join(directory, "README.md"), invokeGit(root, ["show", `${revision}:release/${edition}.md`]));
+    await jsonFile(join(directory, "package.json"), (doc) => {
+      const scripts = doc.scripts as Record<string, string>;
+      delete scripts["site:verify"];
+    });
+    if (selfGuided) {
+      await Bun.write(
+        join(directory, "docs/workshop/PARTICIPANT-GUIDE.md"),
+        "# Procurement Hub Lab\n\nFollow the language links in the [starter README](../../README.md).\n",
+      );
+    }
 
     if (edition === "starter" || edition === "guided") {
       await applyStarterOverlay(directory);
@@ -181,13 +202,19 @@ async function packageEdition(edition: Edition, output: string, revision: string
 
 const { values, positionals } = parseArgs({
   args: Bun.argv.slice(2),
-  options: { "create-local-refs": { type: "boolean", default: false } },
+  options: {
+    "create-local-refs": { type: "boolean", default: false },
+    "starter-only": { type: "boolean", default: false },
+  },
   allowPositionals: true,
 });
 
 const [runId, ...extra] = positionals;
 if (!runId || !runIdPattern.test(runId) || extra.length || git("status", "--porcelain")) {
   throw new Error("Use a clean checkout and provide one lowercase release run ID.");
+}
+if (values["starter-only"] && values["create-local-refs"]) {
+  throw new Error("--starter-only produces downloadable files without changing local refs.");
 }
 
 const source = git("rev-parse", "HEAD");
@@ -198,24 +225,29 @@ await mkdir(releaseRoot, { recursive: true });
 await mkdir(output);
 
 try {
-  const starter = await packageEdition("starter", output, source, date);
-  const guided = await packageEdition("guided", output, source, date);
-  const solution = await packageEdition("solution", output, source, date);
+  const starter = await packageEdition("starter", output, source, date, values["starter-only"]);
+  if (values["starter-only"]) {
+    const { branch, commit, file } = starter;
+    await writeManifest(join(output, "manifest.json"), { source, starter: { branch, commit, file } });
+  } else {
+    const guided = await packageEdition("guided", output, source, date);
+    const solution = await packageEdition("solution", output, source, date);
 
-  if (values["create-local-refs"]) {
-    for (const item of [starter, guided, solution]) {
-      invokeGit(root, ["fetch", item.bundlePath, `+${item.branch}:${item.branch}`]);
+    if (values["create-local-refs"]) {
+      for (const item of [starter, guided, solution]) {
+        invokeGit(root, ["fetch", item.bundlePath, `+${item.branch}:${item.branch}`]);
+      }
     }
-  }
 
-  await writeManifest(join(output, "manifest.json"), {
-    source,
-    starter: { branch: starter.branch, commit: starter.commit, file: starter.file, files: starter.files },
-    guided: { branch: guided.branch, commit: guided.commit, file: guided.file, files: guided.files },
-    solution: { branch: solution.branch, commit: solution.commit, file: solution.file, files: solution.files },
-    localBranchesCreated: Boolean(values["create-local-refs"]),
-    publication: "pending-human-review",
-  });
+    await writeManifest(join(output, "manifest.json"), {
+      source,
+      starter: { branch: starter.branch, commit: starter.commit, file: starter.file, files: starter.files },
+      guided: { branch: guided.branch, commit: guided.commit, file: guided.file, files: guided.files },
+      solution: { branch: solution.branch, commit: solution.commit, file: solution.file, files: solution.files },
+      localBranchesCreated: Boolean(values["create-local-refs"]),
+      publication: "pending-human-review",
+    });
+  }
   console.log(`Prepared verified Git bundles under artifacts/release/${runId}.`);
 } catch (error) {
   await rm(output, { recursive: true, force: true });

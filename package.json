@@ -36,6 +36,7 @@
     "loop:run": "bun engineering/loop-runner.ts run",
     "loop:status": "bun engineering/loop-runner.ts status",
     "browser:install": "bun --bun playwright install chromium",
+    "site:verify": "bun engineering/verify-lab-site.ts",
     "slides:build": "bun slides/build.ts",
     "slides:preview": "bun run slides:build && bun slides/serve.ts",
     "slides:verify": "bun run slides:build && bun --bun playwright test --config slides/playwright.config.ts",
