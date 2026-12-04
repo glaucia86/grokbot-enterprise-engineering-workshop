@@ -2,7 +2,7 @@
 
 ## Mission and Scope
 
-Build and verify **Procurement Hub** as an enterprise-grade, multi-tenant reference implementation for the Packt workshop (*GrokBot for Enterprise Engineering Workflows: From Issue to Verified Pull Request*, December 11, 2026). Deliver small, independently verifiable vertical changes that enforce financial, security, and architectural invariants. This is a synthetic lab — never connect it to production systems or real corporate data.
+Build and verify **Procurement Hub** as an enterprise-grade, multi-tenant reference implementation for a self-guided engineering lab. Deliver small, independently verifiable vertical changes that enforce financial, security, and architectural invariants. This is a synthetic lab — never connect it to production systems or real corporate data.
 
 - **Language:** TypeScript (`strict: true`) for application code, tests, and all repository tooling scripts (no `.mjs`/`.js` scripts).
 - **Runtime & Tests:** Pinned **Bun 1.4.5** (`bun.lock`) + **Vitest** (unit, architecture, integration, concurrency, security, property-based, harness) + **Playwright** (E2E) + **TLA+/TLC** (formal verification, with Docker JRE fallback).

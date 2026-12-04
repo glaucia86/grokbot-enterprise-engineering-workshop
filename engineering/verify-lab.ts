@@ -334,7 +334,7 @@ class LabRun {
       throw new LabError("The checkout already has a lab run in progress.");
     }
     this.resources.push(() => rmdir(lock));
-    await this.command([bun, "--bun", next, "build"], "build", 180);
+    await this.command([bun, "run", "build"], "build", 180);
     if (pgTools) await this.startStandalone(...pgTools);
     else if (docker) await this.startCompose(docker);
     await this.command([bun, "scripts/init-lab.ts"], "lab-init", 45);

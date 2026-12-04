@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Investigate a procurement approval incident, verify your fix, and prepare a pull request at your own pace.">
+  <title>Self-guided engineering lab · Procurement Hub</title>
+  <link rel="stylesheet" href="../lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the lab</a>
+  <header class="bar">
+    <a href="../">Procurement Hub Lab</a>
+    <nav class="locale" aria-label="Languages">
+      <a href="../pt-br/" hreflang="pt-BR" lang="pt-BR">Português</a>
+      <a href="../es/" hreflang="es" lang="es">Español</a>
+      <a href="../en/" aria-current="page" hreflang="en" lang="en">English</a>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <h1>Self-guided engineering lab</h1>
+    <p class="intro">Investigate a procurement approval incident, verify your fix, and prepare a pull request at your own pace.</p>
+    <p>You'll use a terminal, Git, and a code editor. The app and PostgreSQL run on your computer with synthetic data. You can complete the lab on your own, without a GitHub account or AI service.</p>
+    <nav class="steps" aria-label="Lab steps">
+      <ol>
+        <li><a href="#prepare">Prepare your environment</a></li>
+        <li><a href="#run">Run the app</a></li>
+        <li><a href="#investigate">Investigate PH-42</a></li>
+        <li><a href="#verify">Fix and verify</a></li>
+        <li><a href="#finish">Record your work and stop the lab</a></li>
+      </ol>
+    </nav>
+    <section id="prepare">
+      <h2>1. Prepare your environment</h2>
+      <p>Install <a href="https://git-scm.com/install">Git 2.40 or later</a>, <a href="https://github.com/oven-sh/bun/releases/tag/bun-v1.4.5">Bun 1.4.5</a> and <a href="https://docs.docker.com/compose/install/">Docker Compose v2</a>. On Windows use PowerShell and start Docker Desktop. On macOS use Terminal and start Docker Desktop. On Ubuntu use Bash with Docker Engine and the Compose plugin, or Docker Desktop.</p>
+      <pre><code>git --version
+      bun --version
+      docker compose version
+      docker info</code></pre>
+      <p>Check that Bun reports <code>1.4.5</code>, Compose reports <code>v2</code> and <code>docker info</code> lists a running server.</p>
+      <p>Download <a href="https://github.com/glaucia86/grokbot-enterprise-engineering-workshop/releases/download/lab-v1.0.0/starter.bundle">starter.bundle</a> and <a href="https://github.com/glaucia86/grokbot-enterprise-engineering-workshop/releases/download/lab-v1.0.0/manifest.json">manifest.json</a> from release <strong>lab-v1.0.0</strong> into the same folder. Open a terminal in that folder. Run one line at a time and continue after each succeeds.</p>
+      <pre><code>git clone --branch workshop/starter --single-branch --no-tags ./starter.bundle procurement-hub-lab
+      cd procurement-hub-lab
+      git rev-parse HEAD
+      git rev-list --count HEAD</code></pre>
+      <p>Compare the printed commit with <code>starter.commit</code> in the manifest. The last command should print <code>1</code>. If either differs, download both files again from the same release and try in a new folder.</p>
+      <p>Once the checks match, create a branch for your changes and remove the local bundle remote.</p>
+      <pre><code>git switch -c fix/ph42-my-attempt
+      git remote remove origin</code></pre>
+    </section>
+    <section id="run">
+      <h2>2. Run the app</h2>
+      <p>From <code>procurement-hub-lab</code>, copy the local environment settings using the command for your shell.</p>
+      <h3>Windows PowerShell</h3>
+      <pre><code>Copy-Item .env.example .env</code></pre>
+      <h3>macOS and Ubuntu</h3>
+      <pre><code>cp .env.example .env</code></pre>
+      <p>Install the locked dependencies, initialize the database and start the app.</p>
+      <pre><code>bun install --frozen-lockfile
+      bun run lab:bootstrap
+      bun run dev</code></pre>
+      <p>Keep that terminal running. In a second terminal in the same folder, check that the app and database are ready.</p>
+      <pre><code>bun run lab:doctor</code></pre>
+      <p>Look for <code>"status":"pass"</code> and <code>"healthStatus":200</code>. Open <a href="http://127.0.0.1:3000/home">the local home page</a>, choose <strong>Northstar Requester</strong> and find <strong>New purchase request</strong> on the dashboard. The app labels are in English.</p>
+      <details><summary>If Docker or the app does not start</summary><p>Check that Docker is running, that <code>.env</code> exists in the lab folder, and that the local ports <code>55432</code> and <code>3000</code> are free. Stop any older lab before retrying. If Docker cannot connect, run <code>docker info</code> and resolve the server error first.</p></details>
+    </section>
+    <section id="investigate">
+      <h2>3. Investigate PH-42</h2>
+      <p>PH-42 concerns two purchase requests of US$7,000 each against a shared US$10,000 cost-center budget. The incident shows US$14,000 committed. Explain why both approvals cannot be valid and what should happen to the other request when one succeeds.</p>
+      <p>In your checkout, read <code>doc-specs/03-demo-issue-42.md</code> for the case, <code>PRD.md</code> for the requirements, and the approval contract in <code>SPEC.md</code>. Write down which rule failed and what evidence would show the budget, request status and audit records are consistent.</p>
+      <details><summary>Hint · Find where the state changes</summary><p id="hint">Trace a decision from the app to the PostgreSQL adapter. Identify where the app writes the request, cost-center budget, commitment and audit records. Ask which changes must succeed together.</p></details>
+      <details><summary>Hint · Define the passing result</summary><p>With a US$10,000 allocation, one approval commits US$7,000 and leaves US$3,000 available. The other request stays pending. Check the committed amount against the commitment records and check that failed decisions leave no approval audit event.</p></details>
+    </section>
+    <section id="verify">
+      <h2>4. Fix and verify</h2>
+      <p>Make the smallest change that preserves the approval contract. A regression test should check the persisted result. Keep the validation of tenant, role and approval limits in place.</p>
+      <pre><code>bun run check:static
+      bun run verify:architecture
+      bun run test:unit</code></pre>
+      <p>Install the Chromium version used by the browser tests.</p>
+      <pre><code>bun run browser:install</code></pre>
+      <p>If Ubuntu reports missing system libraries, use the command below.</p>
+      <pre><code>bun run browser:install --with-deps</code></pre>
+      <p>If Git asks who you are, set a name and email for this checkout. Replace the sample values with your preferred identity.</p>
+      <pre><code>git config --local user.name "Lab Participant"
+      git config --local user.email "participant@example.invalid"</code></pre>
+      <p>Review your diff. Use <code>git add --</code> followed by the paths you changed to stage only your fix and any new tests or migration. Then commit the candidate. The last command should print nothing.</p>
+      <pre><code>git diff --cached --stat
+      git commit -m "Fix procurement approval consistency"
+      git status --short</code></pre>
+      <p>Stop the manual dev server with <kbd>Ctrl</kbd>+<kbd>C</kbd>, and run the full check on your candidate. The <code>solution</code> profile tests for a passing fix in your current checkout.</p>
+      <pre><code>bun run verify:all --slice solution --run-id my-first-proof</code></pre>
+      <p>Open <code>artifacts/verification/solution/my-first-proof/summary.md</code> and <code>manifest.json</code> in the same folder. Look for a passing verdict, the SHA of your commit and <code>worktreeDirty: false</code>. If a check fails, read the first failed check, revise your hypothesis and use a new run ID for the next attempt.</p>
+      <details><summary>If the run cannot start</summary><p>Check that Docker is running and Chromium was installed. If the manifest reports a dirty worktree, review and commit the files that belong to your change before trying again.</p></details>
+    </section>
+    <section id="finish">
+      <h2>5. Record your work and stop the lab</h2>
+      <p>Use <code>.github/pull_request_template.md</code> to prepare a local PR description. Include the rule at stake, your change, the commit and the checks you ran. For each check record whether it passed, failed, was blocked or was skipped. Keep the description and sanitized evidence in your own folders.</p>
+      <p>Close the local app and stop the database started during setup. The command keeps its data volume for later.</p>
+      <pre><code>bun run lab:down</code></pre>
+      <p>To start over, keep the first checkout and clone the bundle into a folder with a different name. After copying <code>.env.example</code> in the new folder, add <code>COMPOSE_PROJECT_NAME=procurement-hub-retry</code> to <code>.env</code> before bootstrapping. Pick a different project name on each retry so it gets a fresh volume. Keep only one manual lab running on the default ports.</p>
+      <details><summary>Optional next steps · Formal verification and AI assistance</summary><p>Read <code>formal/README.md</code> and run the bounded TLA+ model check. The Docker fallback works without Java installed on your computer.</p>
+      <pre><code>bun run verify:formal --run-id my-formal-check</code></pre>
+      <p>If you use GrokBot or another coding assistant, give it the local <code>AGENTS.md</code> and the approval contract. Review its changes yourself, keep its access within this checkout and use synthetic data.</p></details>
+    </section>
+  </main>
+  <footer>© 2026 Glaucia Lemos · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://github.com/glaucia86/grokbot-enterprise-engineering-workshop/issues">Report a problem</a></footer>
+</body>
+</html>

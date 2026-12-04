@@ -1,39 +1,21 @@
-# Procurement Hub — Workshop Starter (`workshop/starter`)
+# Procurement Hub Lab — Starter
 
-Welcome to the hands-on lab for **GrokBot for Enterprise Engineering Workflows: From Issue to Verified Pull Request**.
+This checkout contains the local Procurement Hub app and its PH-42 budget approval exercise. Follow the self-guided lab in your preferred language.
 
-This starter checkout contains a runnable brownfield **Procurement Hub** application with an intentional, live reproducible financial concurrency incident: **[PH-42](doc-specs/03-demo-issue-42.md)**.
+**Start here** · [Português](https://glaucia86.github.io/grokbot-enterprise-engineering-workshop/pt-br/) · [Español](https://glaucia86.github.io/grokbot-enterprise-engineering-workshop/es/) · [English](https://glaucia86.github.io/grokbot-enterprise-engineering-workshop/en/)
 
-## Quick Start
+## Local setup
 
-Prerequisites: **Bun 1.4.5**, **Docker Compose v2**, and **Git** (no host Java required).
+You need Git, Bun 1.4.5 and Docker Compose v2. Copy `.env.example` to `.env` with `Copy-Item .env.example .env` in PowerShell or `cp .env.example .env` in Bash or zsh.
 
-```bash
-cp .env.example .env            # Windows PowerShell: Copy-Item .env.example .env
+```shell
 bun install --frozen-lockfile
-bun run browser:install
 bun run lab:bootstrap
-bun run dev                     # Terminal 2: http://127.0.0.1:3000
+bun run dev
 ```
 
-## Reproduce PH-42 Live
+Keep the dev server running and open [Procurement Hub](http://127.0.0.1:3000/home). In a second terminal, run `bun run lab:doctor` to confirm the app and database are ready.
 
-With `bun run dev` running in another terminal:
+Read the [incident](doc-specs/03-demo-issue-42.md) and the approval contract in [SPEC.md](SPEC.md). Make changes on your own branch. When you're done, stop the dev server with Ctrl+C and run `bun run lab:down` to stop the database.
 
-```bash
-bun run lab:doctor
-bun run verify:architecture     # Proves 4-layer ESLint boundary enforcement
-bun run ph42:reproduce          # Expected EXIT 1: $14,000 committed vs $10,000 budget (-$4,000 available!)
-```
-
-## Verify Starter Baseline in One Command
-
-```bash
-bun run verify:all --slice starter --run-id participant-baseline
-```
-
-Normal single-request workflows, static/architecture checks, unit tests, and Chromium browser journeys pass while live concurrent approval reproduction fails (`INV-01` / `INV-02`).
-
-## Next Steps
-
-Follow **[docs/workshop/PARTICIPANT-GUIDE.md](docs/workshop/PARTICIPANT-GUIDE.md)** and **[skills/verify-procurement/SKILL.md](skills/verify-procurement/SKILL.md)** to investigate, fix, and verify PH-42, or explore **[starter-kit/README.md](starter-kit/README.md)** to adapt these patterns to your own enterprise repositories.
+Original code is licensed under [MIT](LICENSE).
