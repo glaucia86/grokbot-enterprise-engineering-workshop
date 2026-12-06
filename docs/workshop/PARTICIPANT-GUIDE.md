@@ -1,6 +1,6 @@
 # Participant Replication Guide — GrokBot for Enterprise Engineering Workflows
 
-For the self-guided Procurement Hub Lab, start with [Português](https://glaucia86.github.io/grokbot-enterprise-engineering-workshop/pt-br/), [Español](https://glaucia86.github.io/grokbot-enterprise-engineering-workshop/es/) or [English](https://glaucia86.github.io/grokbot-enterprise-engineering-workshop/en/). The material below documents the original facilitated workshop and its distribution process.
+For the self-guided Procurement Hub Lab, start with [Português](https://glaucia86.github.io/procurement-hub-lab/pt-br/), [Español](https://glaucia86.github.io/procurement-hub-lab/es/) or [English](https://glaucia86.github.io/procurement-hub-lab/en/). The material below documents the original facilitated workshop and its distribution process.
 
 **Workshop:** *GrokBot for Enterprise Engineering Workflows: From Issue to Verified Pull Request*  
 **Reference Application:** Procurement Hub (Modular Monolith · Next.js 16 · TypeScript 5.9 · PostgreSQL 18.7 · Drizzle ORM · Vitest · fast-check · Playwright · TLA+/TLC)  

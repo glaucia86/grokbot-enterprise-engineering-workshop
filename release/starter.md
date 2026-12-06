@@ -2,7 +2,7 @@
 
 This checkout contains the local Procurement Hub app and its PH-42 budget approval exercise. Follow the self-guided lab in your preferred language.
 
-**Start here** · [Português](https://glaucia86.github.io/grokbot-enterprise-engineering-workshop/pt-br/) · [Español](https://glaucia86.github.io/grokbot-enterprise-engineering-workshop/es/) · [English](https://glaucia86.github.io/grokbot-enterprise-engineering-workshop/en/)
+**Start here** · [Português](https://glaucia86.github.io/procurement-hub-lab/pt-br/) · [Español](https://glaucia86.github.io/procurement-hub-lab/es/) · [English](https://glaucia86.github.io/procurement-hub-lab/en/)
 
 ## Local setup
 

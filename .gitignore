@@ -19,6 +19,7 @@ artifacts/formal/
 artifacts/loop/
 artifacts/.cache/
 artifacts/slides/
+artifacts/lab-site/
 artifacts/slides-presenter/
 artifacts/ui-review/
 playwright-report/
