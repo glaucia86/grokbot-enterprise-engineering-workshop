@@ -25,7 +25,7 @@ The runtime driver calls real public application interfaces; direct read-only da
 
 PH-42 uses two evidence sources. Each goes through the same driver-level invariant evaluator.
 
-1. **Repeatable red observation.** `bun run verify:ph42-fixture` evaluates synthetic historical responses and reads the associated records with a PostgreSQL read-only query. It exits 1 and identifies its source as `synthetic-snapshot`. The fixture contract checks tenant and creation-event scope.
+1. **Repeatable red observation.** `bun run verify:ph42-fixture` evaluates the synthetic historical snapshot in process, without PostgreSQL. It exits 1 and identifies its source as `synthetic-snapshot`. The fixture contract checks tenant and creation-event scope.
 2. **Live runtime proof.** `bun run verify:concurrency` sends an equivalent request on each of two HTTP connections and reads persisted counts from the disposable lab. It exits 0 when the responses identify one committed request and the database contains one creation event.
 
 The fixture contract passes by asserting the expected fixture failure and its scoped counts. The live runtime check passes when the actual API and database satisfy the invariant. Preserve the output from each command and identify its evidence source in the handoff.
@@ -86,7 +86,7 @@ bun run verify:concurrency
 bun run test:e2e
 ```
 
-Run `bun run verify:ph42-fixture` on its own to observe the expected exit 1. Stop the manually started app with Ctrl+C and run `bun run lab:down` to stop the database while retaining its volume.
+Run `bun run verify:ph42-fixture` on its own, without the lab database, to observe the expected exit 1. When you are finished with the live checks above, stop the manually started app with Ctrl+C and run `bun run lab:down` to stop the database while retaining its volume.
 
 ## 6. Evidence manifest contract
 

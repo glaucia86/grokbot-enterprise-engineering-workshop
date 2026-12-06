@@ -50,7 +50,7 @@
     {
       "id": "unit",
       "criteria": ["AC-08", "AC-10"],
-      "argv": ["{bun}", "--bun", "vitest", "run", "tests/unit"],
+      "argv": ["{bun}", "--bun", "vitest", "run", "tests/unit", "tests/verification"],
       "timeoutSeconds": 45
     },
     {
